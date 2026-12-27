@@ -51,7 +51,7 @@
         "base_stats": { "$ref": "#/$defs/stats", "description": "Base stats, 0 to 255 each" },
         "generations": {
             "type": "object", "additionalProperties": false,
-            "description": "The changes of the generations after this game's, which the expansion's build applies in order up to B_UPDATED_BASE_STATS of include/config/battle.h. The fields beside this one are the original game's",
+            "description": "The changes of the generations after this game's, which the expansion's build applies in order: the base stats up to B_UPDATED_BASE_STATS of include/config/battle.h, and the types up to B_UPDATED_TYPES. The fields beside this one are the original game's",
             "properties": {
                 "GEN_6": { "$ref": "#/$defs/changes" },
                 "GEN_7": { "$ref": "#/$defs/changes" },
@@ -226,7 +226,8 @@
                         "special_attack": { "$ref": "#/$defs/u8" },
                         "special_defense": { "$ref": "#/$defs/u8" }
                     }
-                }
+                },
+                "types": { "$ref": "#/properties/types" }
             }
         },
         "type": { "type": "string", "x-constant": "TYPE_" },

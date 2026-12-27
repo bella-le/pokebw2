@@ -22,8 +22,9 @@ A species' egg moves (a/1/2/4, one entry per species, a count and the moves) are
 SPECIES_NONE's entry is empty, so its file has none; only the national Pokédex's species have entries.
 Species records also keep cry_volume from a/1/9/1; pokemon_cries.py packs that archive.
 
-A file's own fields are the original game's. With --expansion, pack applies the later generations' base stats in its
-"generations", up to B_UPDATED_BASE_STATS of include/config/battle.h (expansion_config.py).
+A file's own fields are the original game's. With --expansion, pack applies the later generations' changes in its
+"generations": the base stats up to B_UPDATED_BASE_STATS of include/config/battle.h, and the types up to
+B_UPDATED_TYPES (expansion_config.py).
 
 The experience tables of the growth rates (a/0/1/7) are res/pokemon/growth_rates.csv: a row per level from 0 to 100
 and a column per table, in archive order, each headed by its GROWTH_* constant. The two tables after the growth rates
@@ -337,13 +338,14 @@ def record_bytes(data: dict, first_form: int, tutors_by_bit: list[list[str]], wh
 def pack(root: Path, outputs: list[Path], expansion: bool):
     schema = load_schema(root / "species.schema.json")
     generation = config_value("config/battle.h", "B_UPDATED_BASE_STATS", expansion)
+    fields = {"types": config_value("config/battle.h", "B_UPDATED_TYPES", expansion)}
     files, with_babies, first_forms = record_files(root)
     national = national_species()
     personal, levelup, evolutions, babies, dex, egg_moves = [], [], [], [], [], []
     tutors_by_bit = tutor_moves()
     for index, path in enumerate(files):
         where = label(path)
-        data = for_generation(load(path, schema), generation, schema, where)
+        data = for_generation(load(path, schema), generation, schema, where, fields)
         if (index < with_babies) != ("baby_species" in data and "regional_dex_number" in data):
             raise DataError(f"{where}: a species has baby_species and regional_dex_number, and a form has neither")
         species_name = f"SPECIES_{path.parent.name.upper()}"
@@ -383,7 +385,7 @@ def main():
                              help="the species data, level-up moves, evolutions, baby species, experience table and "
                                   "egg move archives")
     pack_parser.add_argument("--expansion", action="store_true",
-                             help="apply the base stats of the later generations that include/config/battle.h chooses")
+                             help="apply the changes of the later generations that include/config/battle.h chooses")
     args = parser.parse_args()
     if args.command == "dump":
         dump(args.files, args.output)

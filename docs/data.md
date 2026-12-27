@@ -305,10 +305,12 @@ generation changed, with the new values:
 ```
 
 The packer applies the changes in order, up to the generation that `include/config/battle.h` chooses:
-`B_UPDATED_MOVE_DATA` for the moves and `B_UPDATED_BASE_STATS` for the species' `base_stats`. So a move that changed in
-Gen 6 and again in Gen 7 has both, and `GEN_6` gives Gen 6's values. An object's changes have only the fields that
-changed (`"inflicts": { "chance": 50 }`), and a list, such as `flags`, is the whole new list. The packer checks the
-result against the schema too.
+`B_UPDATED_MOVE_DATA` for the moves, `B_UPDATED_BASE_STATS` for the species' `base_stats`, and `B_UPDATED_TYPES` for the
+types of both, a species' `types` and a move's `type`. Each works alone: with `B_UPDATED_TYPES` at `GEN_5`, Clefairy and
+Charm are Normal again and keep their other changes. The Fairy type itself, with its matchups, icon and text, is in
+every build. So a move that changed in Gen 6 and again in Gen 7 has both, and `GEN_6` gives Gen 6's values. An object's
+changes have only the fields that changed (`"inflicts": { "chance": 50 }`), and a list, such as `flags`, is the whole
+new list. The packer checks the result against the schema too.
 
 `tools/data/expansion_config.py` reads the header, whose config the code can use as well. `configure.py` makes the
 packers of `DATA_PACK_CONFIGS` depend on it, so a changed config repacks the data, and passes them `--expansion`;
@@ -325,7 +327,7 @@ Each species has a directory in `res/pokemon/`, named after its constant (`bulba
 pokeplatinum's `res/pokemon/`. Its `data.json` holds everything the game keeps about it in five archives: its record of
 the species data (`a/0/1/6`, the 0x4c bytes that `PML_PersonalGetParam` reads), its level-up moves (`a/0/1/8`), its
 evolutions (`a/0/1/9`), its baby species (`a/0/2/0`) and its egg moves (`a/1/2/4`). `res/pokemon/species.schema.json`
-documents each field, and `generations` has the [later generations' base stats](#later-generations-values).
+documents each field, and `generations` has the [later generations' base stats and types](#later-generations-values).
 
 ```json
 {
@@ -421,7 +423,7 @@ and the musical takes its forms from (`musical/musical_multi_cell_sprite.c`), is
 from this game's: the fields, as `data.json` names them, of the 69 species whose records differ, such as Pikachu's held
 items; the 18 forms that had records of their own then, the first of `forms.json`, with their differences; and Black
 and White's Unova Pokédex, the species in its order. Every other field is the species' `data.json`'s, so the record
-follows an edit to it, but not the later generations' base stats. A record stops after the type tutor's word of tutor moves, Black and White's only tutor.
+follows an edit to it, but not the later generations' base stats and types. A record stops after the type tutor's word of tutor moves, Black and White's only tutor.
 `tools/data/personal_bw1_data.py` packs it, the same in both versions, and `black_white.schema.json` describes the
 fields.
 

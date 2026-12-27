@@ -20,6 +20,11 @@
         "special_attack": 77,
         "special_defense": 75
     },
+    "generations": {
+        "GEN_6": {
+            "types": [ "TYPE_GRASS", "TYPE_FAIRY" ]
+        }
+    },
     "types": [ "TYPE_GRASS", "TYPE_GRASS" ],
     "catch_rate": 75,
     "evolution_stage": 2,

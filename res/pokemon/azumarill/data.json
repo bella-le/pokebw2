@@ -68,7 +68,8 @@
     },
     "generations": {
         "GEN_6": {
-            "base_stats": { "special_attack": 60 }
+            "base_stats": { "special_attack": 60 },
+            "types": [ "TYPE_WATER", "TYPE_FAIRY" ]
         }
     },
     "types": [ "TYPE_WATER", "TYPE_WATER" ],

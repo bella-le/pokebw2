@@ -18,6 +18,9 @@
 #define B_UPDATED_MOVE_DATA GEN_LATEST
 // The species' base stats are those of this generation, from the "generations" of res/pokemon/<species>/data.json
 #define B_UPDATED_BASE_STATS GEN_LATEST
+// The species' and the moves' types are those of this generation, from the same "generations": GEN_6 gives some the
+// Fairy type. The type itself, with its matchups, is in every build
+#define B_UPDATED_TYPES GEN_LATEST
 
 #else
 
@@ -26,6 +29,7 @@
 #define B_STEEL_RESISTANCES GEN_5
 #define B_UPDATED_MOVE_DATA GEN_5
 #define B_UPDATED_BASE_STATS GEN_5
+#define B_UPDATED_TYPES GEN_5
 
 #endif // EXPANSION
 

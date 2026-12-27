@@ -68,7 +68,8 @@
     },
     "generations": {
         "GEN_6": {
-            "base_stats": { "special_attack": 85 }
+            "base_stats": { "special_attack": 85 },
+            "types": [ "TYPE_NORMAL", "TYPE_FAIRY" ]
         }
     },
     "types": [ "TYPE_NORMAL", "TYPE_NORMAL" ],

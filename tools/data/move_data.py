@@ -9,7 +9,8 @@ Each move is res/moves/<move>/data.json, named after its constant (pound/ for MO
 in the order of generated/moves.txt. move.schema.json describes each field.
 
 A file's own fields are the original game's. With --expansion, pack applies the later generations' changes in its
-"generations", up to B_UPDATED_MOVE_DATA of include/config/battle.h (expansion_config.py).
+"generations", up to B_UPDATED_MOVE_DATA of include/config/battle.h, or B_UPDATED_TYPES for the type
+(expansion_config.py).
 """
 import argparse
 import struct
@@ -111,10 +112,11 @@ def move_bytes(data: dict, where: str) -> bytes:
 def pack(root: Path, output: Path, expansion: bool):
     schema = load_schema(root / "move.schema.json")
     generation = config_value("config/battle.h", "B_UPDATED_MOVE_DATA", expansion)
+    fields = {"type": config_value("config/battle.h", "B_UPDATED_TYPES", expansion)}
     members = []
     for move in ordered_moves():
         path = root / directory(move) / "data.json"
-        data = for_generation(load(path, schema), generation, schema, label(path))
+        data = for_generation(load(path, schema), generation, schema, label(path), fields)
         members.append(move_bytes(data, label(path)))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(write_narc(members))
