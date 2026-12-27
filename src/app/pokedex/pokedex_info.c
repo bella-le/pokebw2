@@ -173,26 +173,26 @@ struct PokedexInfo {
     /* 0x0d0 */ CellActor *typeActors[2][2];
     /* 0x0e0 */ u32 typeSlot;
     /* 0x0e4 */ BOOL allTypesLoaded;
-    /* 0x0e8 */ u32 allTypeChars[TYPE_NULL];
-    /* 0x12c */ CellActor *allTypeActors[TYPE_NULL];
-    /* 0x170 */ u8 shownTypes[2];
-    /* 0x174 */ u32 footprintChars[2];
-    /* 0x17c */ u32 footprintPalette;
-    /* 0x180 */ u32 footprintCellAnimsOld;
-    /* 0x184 */ u32 footprintCellAnims;
-    /* 0x188 */ CellActor *footprints[2];
-    /* 0x190 */ u32 footprintSlot;
-    /* 0x194 */ u16 glowPhase;
-    /* 0x196 */ u16 glowColors[5];
-    /* 0x1a0 */ u16 glowColorsA[5];
-    /* 0x1aa */ u16 glowColorsB[5];
-    /* 0x1b4 */ int scrollY;
-    /* 0x1b8 */ MessageData *givenMsgs[3];
-    /* 0x1c4 */ ArcTool *arcs[POKEDEX_INFO_ARC_COUNT];
-    /* 0x1e0 */ MessageData *msgs[POKEDEX_INFO_MESSAGE_COUNT];
-    /* 0x26c */ PersonalData *personal;
-    /* 0x270 */ StringBuf *labels[POKEDEX_INFO_STRING_BUFFER_COUNT];
-    /* 0x2b0 */ u16 *formNameTable;
+    /* 0x0e8 */ u32 allTypeChars[TYPE_COUNT];
+    /* 0x130 */ CellActor *allTypeActors[TYPE_COUNT];
+    /* 0x178 */ u8 shownTypes[2];
+    /* 0x17c */ u32 footprintChars[2];
+    /* 0x184 */ u32 footprintPalette;
+    /* 0x188 */ u32 footprintCellAnimsOld;
+    /* 0x18c */ u32 footprintCellAnims;
+    /* 0x190 */ CellActor *footprints[2];
+    /* 0x198 */ u32 footprintSlot;
+    /* 0x19c */ u16 glowPhase;
+    /* 0x19e */ u16 glowColors[5];
+    /* 0x1a8 */ u16 glowColorsA[5];
+    /* 0x1b2 */ u16 glowColorsB[5];
+    /* 0x1bc */ int scrollY;
+    /* 0x1c0 */ MessageData *givenMsgs[3];
+    /* 0x1cc */ ArcTool *arcs[POKEDEX_INFO_ARC_COUNT];
+    /* 0x1e8 */ MessageData *msgs[POKEDEX_INFO_MESSAGE_COUNT];
+    /* 0x274 */ PersonalData *personal;
+    /* 0x278 */ StringBuf *labels[POKEDEX_INFO_STRING_BUFFER_COUNT];
+    /* 0x2b8 */ u16 *formNameTable;
 };
 
 static void PokedexInfo_ClearDisplay(PokedexInfo *info);
@@ -253,9 +253,9 @@ static const u16 sTypeIconFiles[POKEDEX_INFO_LANGUAGE_COUNT] = { 22, 19, 20, 21,
 static const u16 sHeightX[POKEDEX_INFO_LANGUAGE_COUNT] = { 93, 94, 94, 94, 94, 94 };
 static const u32 sArcIds[POKEDEX_INFO_ARC_COUNT] = { ARCID_POKEDEX_GRA, ARCID_POKEDEX_DATA, ARCID_FONT, 0, 0, 0, 0 };
 // Where each type's icon is in its language's file, as its tile row and column
-static const u8 sTypeIconTiles[TYPE_NULL + 1][2] = {
+static const u8 sTypeIconTiles[TYPE_COUNT][2] = {
     { 0, 0 }, { 2, 1 }, { 2, 0 }, { 3, 0 }, { 1, 2 }, { 1, 1 }, { 2, 3 }, { 2, 2 }, { 3, 2 },
-    { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 0 }, { 3, 1 }, { 1, 3 }, { 4, 0 }, { 3, 3 }, { 0, 0 },
+    { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 0 }, { 3, 1 }, { 1, 3 }, { 4, 0 }, { 3, 3 }, { 4, 1 },
 };
 static const u32 sLabelMessages[POKEDEX_INFO_STRING_BUFFER_COUNT] = {
     9, 195, 10, 11, 202, 197, 198, 199, 200, 201, 209, 204, 205, 206, 207, 208,
@@ -1223,7 +1223,7 @@ static void PokedexInfo_InitTypeIcons(PokedexInfo *info) {
         info->allTypesLoaded = TRUE;
         info->shownTypes[0] = TYPE_NULL;
         info->shownTypes[1] = TYPE_NULL;
-        for (i = 0; i < TYPE_NULL; i++) {
+        for (i = 0; i < TYPE_COUNT; i++) {
             info->allTypeChars[i] =
                 CellActorSystem_LoadChars(arc, AppMenuCommon_GetTypeIconCharFile(i), FALSE, draw, info->heapId);
             info->allTypeActors[i] = CellActor_Create(info->unit, info->allTypeChars[i], info->typePalette,
@@ -1245,7 +1245,7 @@ static void PokedexInfo_FreeTypeIcons(PokedexInfo *info) {
         PokedexInfo_FreeTypeActors(info, i);
     }
     if (info->allTypesLoaded) {
-        for (i = 0; i < TYPE_NULL; i++) {
+        for (i = 0; i < TYPE_COUNT; i++) {
             CellActor_Delete(info->allTypeActors[i]);
             CellActorSystem_FreeChars(info->allTypeChars[i]);
         }

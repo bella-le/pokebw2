@@ -2,6 +2,7 @@
 #include "constants/arc.h"
 #include "constants/battle.h"
 #include "constants/pokemon.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/gfl_gf_standard.h"
 #include "gfl/graphics/graphics_bg_system.h"
@@ -18,9 +19,10 @@
 #define BAR_SCREEN_START (21 * 32)
 #define BAR_SCREEN_TILES (3 * 32)
 
-// The palette within the type icons' palette file of each type and contest category
+// The palette within the type icons' palette file of each type and, from TYPE_NULL on, of the unused contest
+// categories, the first of which gave its place to Fairy
 static const u8 sTypeIconPalettes[] = {
-    0, 0, 1, 1, 0, 0, 2, 1, 0, 0, 1, 2, 0, 1, 1, 2, 0, 0, 1, 1, 2, 0,
+    0, 0, 1, 1, 0, 0, 2, 1, 0, 0, 1, 2, 0, 1, 1, 2, 0, 2, 1, 1, 2, 0,
 };
 
 static const u8 sIconPalettes[] = {

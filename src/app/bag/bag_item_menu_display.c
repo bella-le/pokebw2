@@ -370,7 +370,7 @@ void ItemMenuDisplay_Init(ItemMenuWork *work) {
     GFL_ArcToolFree(arc);
 
     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x180, 0x20, work->heapId);
-    work->actorUnit = CellActorUnit_Create(54, 0, work->heapId);
+    work->actorUnit = CellActorUnit_Create(55, 0, work->heapId);
     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_OBJ, TRUE);
 

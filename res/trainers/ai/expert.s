@@ -2098,6 +2098,7 @@ Expert_MirrorCoat_SpecialTypes:
     TableEntry TYPE_ICE
     TableEntry TYPE_DRAGON
     TableEntry TYPE_DARK
+    TableEntry TYPE_FAIRY
     TableEntry TABLE_END
 
 Expert_ChargeTurnNoInvuln:
@@ -4611,6 +4612,7 @@ Expert_ReflectType_TypesToCopy:
     TableEntry TYPE_PSYCHIC
     TableEntry TYPE_DARK
     TableEntry TYPE_STEEL
+    TableEntry TYPE_FAIRY
     TableEntry TABLE_END
 
 Expert_ReflectType_TypesToAvoid:

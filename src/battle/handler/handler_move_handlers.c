@@ -5102,7 +5102,7 @@ static void HandlerConversion2(BattleEventItem *item, BattleServerFlow *flow, u8
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         type = BattleMon_GetPreviousMoveType(GetBattleMon(flow, BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1)));
         if (type != TYPE_NULL) {
-            types = BattleServerFlow_GetHandlerWork(flow, 0x11);
+            types = BattleServerFlow_GetHandlerWork(flow, TYPE_COUNT);
             count = GetTypeWeaknesses(type, types);
             if (count != 0) {
                 mon = GetBattleMon(flow, monId);

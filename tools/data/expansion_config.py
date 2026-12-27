@@ -12,7 +12,8 @@ res/pokemon/<species>/data.json) has the original values in its own fields and t
         "GEN_6": { "power": 90 }
     }
 
-for_generation applies the changes up to the configured generation, oldest first. An object's changes are of the
+for_generation applies the changes up to the configured generation, oldest first; a field can have a config of its own,
+as the types have. An object's changes are of the
 fields they name ("base_stats": { "attack": 90 }), and a list's are the whole new list.
 """
 import copy
@@ -89,16 +90,18 @@ def merge(data: dict, changes: dict):
             data[field] = copy.deepcopy(item)
 
 
-def for_generation(data: dict, generation: int, schema: dict, where: str) -> dict:
+def for_generation(data: dict, generation: int, schema: dict, where: str, fields: dict[str, int] | None = None) -> dict:
     """Returns a data file's data as of a generation: its own fields with the changes of its "generations" up to
-    that one, checked against the schema again."""
+    that one, checked against the schema again. fields gives a generation of its own to some of the fields."""
+    fields = fields or {}
     changes = {int(name.removeprefix("GEN_")): fields for name, fields in data.get("generations", {}).items()}
     result = {field: copy.deepcopy(item) for field, item in data.items() if field != "generations"}
     for number in sorted(changes):
-        if number <= generation:
-            merge(result, changes[number])
+        merge(result, {field: item for field, item in changes[number].items()
+                       if number <= fields.get(field, generation)})
     try:
         validate(result, schema, "")
     except DataError as error:
-        raise DataError(f"{where}: with the changes up to GEN_{generation}: {error}") from None
+        upto = ", ".join([f"GEN_{generation}", *(f"GEN_{number} for {field}" for field, number in fields.items())])
+        raise DataError(f"{where}: with the changes up to {upto}: {error}") from None
     return result

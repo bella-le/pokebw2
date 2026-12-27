@@ -17,6 +17,7 @@
 #include "constants/moves.h"
 #include "constants/sound.h"
 #include "constants/text_banks.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/gfl_gf_standard.h"
@@ -485,8 +486,8 @@ static const s32 MOVE_NAME_POSITION[4][2] = { { 64, 10 }, { 192, 10 }, { 64, 58 
 // BattleViewInput_DrawMoveTiles, the only function that reads the table: MWCC keeps the loop of a function that reads
 // an aligned object entered at its test (docs/matching.md). An alignment of 1, 2 or 4 gives the same code and layout,
 // and the table's address allows nothing above 4.
-static const u32 MOVE_TYPE_TILE_PALETTES[17] ATTRIBUTE_ALIGN(4) = {
-    464, 470, 473, 471, 472, 476, 475, 477, 479, 465, 466, 468, 467, 469, 478, 474, 480,
+static const u32 MOVE_TYPE_TILE_PALETTES[TYPE_COUNT] ATTRIBUTE_ALIGN(4) = {
+    464, 470, 473, 471, 472, 476, 475, 477, 479, 465, 466, 468, 467, 469, 478, 474, 480, 572,
 };
 static const BattleViewInputButtonSet MOVE_BUTTONS = { MOVE_TOUCH_RECTS, MOVE_BUTTON_FLAGS, MOVE_FLASH_ROWS };
 // The scroll of BG 4 for the button rise of each slot

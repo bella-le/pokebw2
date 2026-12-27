@@ -56,7 +56,8 @@ static const u16 sPokedexSearchTypeMsgs[POKEDEX_SEARCH_TYPE_COUNT + 1] = {
     PokedexSearchMain_Text_Bug,      PokedexSearchMain_Text_Ghost,    PokedexSearchMain_Text_Steel,
     PokedexSearchMain_Text_Fire,     PokedexSearchMain_Text_Water,    PokedexSearchMain_Text_Grass,
     PokedexSearchMain_Text_Electric, PokedexSearchMain_Text_Psychic,  PokedexSearchMain_Text_Ice,
-    PokedexSearchMain_Text_Dragon,   PokedexSearchMain_Text_Dark,     PokedexSearchMain_Text_Empty_9,
+    PokedexSearchMain_Text_Dragon,   PokedexSearchMain_Text_Dark,     PokedexSearchMain_Text_Fairy,
+    PokedexSearchMain_Text_Empty_9,
 };
 
 // The shapes in the order of the list

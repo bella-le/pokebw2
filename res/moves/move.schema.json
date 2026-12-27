@@ -90,7 +90,7 @@
         },
         "generations": {
             "type": "object", "additionalProperties": false,
-            "description": "The changes of the generations after this game's, which the expansion's build applies in order up to B_UPDATED_MOVE_DATA of include/config/battle.h. The fields above are the original game's",
+            "description": "The changes of the generations after this game's, which the expansion's build applies in order up to B_UPDATED_MOVE_DATA of include/config/battle.h, or up to B_UPDATED_TYPES for the type. The fields above are the original game's",
             "properties": {
                 "GEN_6": { "$ref": "#/$defs/changes" },
                 "GEN_7": { "$ref": "#/$defs/changes" },

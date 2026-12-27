@@ -5,6 +5,7 @@
 #include "app/bag/bag.h"
 #include "app/bag/bag_item.h"
 #include "app/ui/ui_touch_bar.h"
+#include "constants/types.h"
 #include "gfl/graphics/graphics_bmp.h"
 #include "gfl/graphics/graphics_cell_actor.h"
 #include "gfl/input/input_button_manager.h"
@@ -165,7 +166,7 @@ struct ItemMenuWork {
     u32 pocketTabPlt;
     u32 pocketTabCharacter;
     u32 pocketTabCel;
-    u32 typeIconCharacter[17];
+    u32 typeIconCharacter[TYPE_COUNT];
     u32 typeIconPlt;
     u32 typeIconCel;
     u32 categoryIconCharacter[3];
@@ -182,7 +183,7 @@ struct ItemMenuWork {
     CellActor *scrollBar;
     CellActor *pocketTabs[6];
     CellActor *categoryIcons[3];
-    CellActor *typeIcons[17];
+    CellActor *typeIcons[TYPE_COUNT];
     CellActor *buttons[7];
     CellActor *filterButton;
     CellActor *sortButton;

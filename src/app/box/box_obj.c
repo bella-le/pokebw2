@@ -6,6 +6,7 @@
 #include "constants/arc.h"
 #include "constants/pokemon.h"
 #include "constants/species.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/gfl_gf_standard.h"
@@ -56,14 +57,14 @@ enum {
     BOX_CHAR_POKEMON_GRAPHIC_SECOND = 97,
     BOX_CHAR_ITEM_ICON = 98,
     BOX_CHAR_TYPE_ICON_FIRST = 99,
-    BOX_CHAR_TRAY_ICON_FIRST = 116,
-    BOX_CHAR_BOX_UI = 122,
-    BOX_CHAR_SUMMARY_BUTTON = 123,
-    BOX_CHAR_TOUCH_BAR = 124,
-    BOX_CHAR_MARK_MAIN = 125,
-    BOX_CHAR_MARK_SUB = 126,
-    BOX_CHAR_POKERUS = 127,
-    BOX_CHAR_SEARCH_BUTTON = 128,
+    BOX_CHAR_TRAY_ICON_FIRST = BOX_CHAR_TYPE_ICON_FIRST + TYPE_COUNT,
+    BOX_CHAR_BOX_UI = BOX_CHAR_TRAY_ICON_FIRST + 6,
+    BOX_CHAR_SUMMARY_BUTTON,
+    BOX_CHAR_TOUCH_BAR,
+    BOX_CHAR_MARK_MAIN,
+    BOX_CHAR_MARK_SUB,
+    BOX_CHAR_POKERUS,
+    BOX_CHAR_SEARCH_BUTTON,
 };
 
 // Palette-resource slots.
@@ -195,7 +196,7 @@ static const Box2ActorData sTrayIconData = {
 };
 
 static const CellActorSystemSetup sCellActorSystemSetup = {
-    0, 0, 0, 512, 4, 124, 4, 124, 0, 217, 11, 101, 0, 16, 16,
+    0, 0, 0, 512, 4, 124, 4, 124, 0, 218, 11, 101, 0, 16, 16,
 };
 
 // The color of the tray icons' background, by wallpaper
@@ -297,7 +298,7 @@ static void FreeResources(Box2AppWork *app) {
 }
 
 static void CreateActors(Box2SystemWork *syswk) {
-    syswk->app->cellActorUnit = CellActorUnit_Create(233, 0, HEAPID_BOX_APP);
+    syswk->app->cellActorUnit = CellActorUnit_Create(234, 0, HEAPID_BOX_APP);
     CreateTrayIconActors(syswk->app);
     CreatePokemonIconActors(syswk->app);
     CreateFixedActors(syswk);
@@ -1056,7 +1057,7 @@ static void LoadInfoResources(Box2AppWork *app) {
     ArcTool *arc = GFL_ArcSystemCreateFileHandle(getUINarcIdx(), HEAPID_BOX_APP | HEAPID_TAIL_BIT);
     u32 i;
 
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         app->characterResource[BOX_CHAR_TYPE_ICON_FIRST + i] = CellActorSystem_LoadChars(
             arc, AppMenuCommon_GetTypeIconCharFile(i), FALSE, CELL_ACTOR_VRAM_SUB, HEAPID_BOX_APP);
     }
@@ -1096,11 +1097,11 @@ static void CreateTypeIconActors(Box2AppWork *app) {
     Box2ActorData data = sTypeIconData;
     u32 i;
 
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         data.character = BOX_CHAR_TYPE_ICON_FIRST + i;
         app->actors[BOX_ACTOR_TYPE_ICON + i] = CreateActor(app, &data);
         CellActor_SetPalette(app->actors[BOX_ACTOR_TYPE_ICON + i], AppMenuCommon_GetTypeIconPaletteIndex(i), 1);
-        Box2Obj_SetVisible(app, 32 + i, FALSE);
+        Box2Obj_SetVisible(app, BOX_ACTOR_TYPE_ICON + i, FALSE);
     }
 }
 
@@ -1119,7 +1120,7 @@ static void ShowTypeIcons(Box2AppWork *app, u32 type1, u32 type2) {
 void Box2Obj_PutTypeIcons(Box2AppWork *app, Box2PokemonInfo *info) {
     u32 i;
 
-    for (i = BOX_ACTOR_TYPE_ICON; i < BOX_ACTOR_TYPE_ICON + 17; i++) {
+    for (i = BOX_ACTOR_TYPE_ICON; i < BOX_ACTOR_TYPE_ICON + TYPE_COUNT; i++) {
         Box2Obj_SetVisible(app, i, FALSE);
     }
     if (info->egg == 0) {

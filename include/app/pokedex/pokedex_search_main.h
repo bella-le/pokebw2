@@ -5,6 +5,7 @@
 #include "app/pokedex/pokedex_search.h"
 #include "app/pokedex/pokedex_search_engine.h"
 #include "app/ui/ui_frame_list.h"
+#include "constants/types.h"
 #include "gfl/graphics/graphics_cell_actor.h"
 #include "gfl/graphics/graphics_gx_layers.h"
 #include "gfl/heap/heap.h"
@@ -21,7 +22,7 @@
 #define POKEDEX_SEARCH_NONE 0xff
 
 #define POKEDEX_SEARCH_SHAPE_COUNT 14
-#define POKEDEX_SEARCH_TYPE_COUNT 17
+#define POKEDEX_SEARCH_TYPE_COUNT TYPE_COUNT
 
 // The actors
 enum {

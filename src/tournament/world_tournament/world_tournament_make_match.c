@@ -791,6 +791,10 @@ void WorldTournamentMakeMatch_LoadDownload(WorldTournamentSystem *sys, GameData 
     if (valid) {
         MIi_CpuCopy32(data, &sys->download, sizeof(sys->download));
         sys->style = WorldTournamentStyle_Clamp(sys->download.rules.battleType);
+        // A tournament comes from outside, with the original game's types, whose 17 is no type
+        if (sys->download.rules.requiredType >= TYPE_FAIRY) {
+            sys->download.rules.requiredType = TYPE_NULL;
+        }
     } else {
         MIi_CpuClear32(0, &sys->download, sizeof(sys->download));
     }

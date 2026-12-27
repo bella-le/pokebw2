@@ -585,7 +585,7 @@ L_07EB:
 L_0810:
     PokemonPartyGetHiddenPowerType 0x8010, 0x8023
     VMStackPush 0x8010
-    VMStackPushConst 17
+    VMStackPushConst TYPE_NULL
     VMStackCmp CMP_GE
     VMJumpIf CMP_STACK, L_0835
     // "I'm sorry, but this Pokémon can't learn\nto use Hidden Power."

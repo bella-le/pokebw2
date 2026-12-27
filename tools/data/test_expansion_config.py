@@ -59,6 +59,12 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(self.data(9), {"power": 60, "stats": {"hp": 1, "speed": 3}, "flags": ["B"]})
         self.assertEqual(self.DATA["stats"], {"hp": 1, "speed": 2})
 
+    def test_a_field_can_have_its_own_generation(self):
+        self.assertEqual(expansion_config.for_generation(self.DATA, 5, SCHEMA, "test", {"flags": 6}),
+                         {"power": 40, "stats": {"hp": 1, "speed": 2}, "flags": ["B"]})
+        self.assertEqual(expansion_config.for_generation(self.DATA, 9, SCHEMA, "test", {"flags": 5}),
+                         {"power": 60, "stats": {"hp": 1, "speed": 3}, "flags": ["A", "B"]})
+
     def test_the_result_is_checked(self):
         with self.assertRaises(DataError):
             expansion_config.for_generation({"power": 1, "generations": {"GEN_6": {"power": 256}}}, 6, SCHEMA, "test")

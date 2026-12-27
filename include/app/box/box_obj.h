@@ -3,18 +3,18 @@
 
 #include "types.h"
 #include "app/box/box_main.h"
+#include "constants/types.h"
 #include "struct_decls.h"
 
 // The PC box's actors, in box2_obj.c. Names are ours
 
 // The actors, by ID: those of sActorData first, then these groups
 #define BOX_ACTOR_TYPE_ICON 32
-#define BOX_ACTOR_TRAY_ICON 49
-#define BOX_ACTOR_POKEMON_ICON 55
-#define BOX_ACTOR_ITEM_OUTLINE 121
-#define BOX_ACTOR_RANGE_DOT 129
-// How many type icons and copies of the item icon that outline it there are
-#define BOX_TYPE_ICON_MAX 17
+#define BOX_ACTOR_TRAY_ICON (BOX_ACTOR_TYPE_ICON + TYPE_COUNT)
+#define BOX_ACTOR_POKEMON_ICON (BOX_ACTOR_TRAY_ICON + 6)
+#define BOX_ACTOR_ITEM_OUTLINE (BOX_ACTOR_POKEMON_ICON + BOX_POKEMON_ICON_COUNT)
+#define BOX_ACTOR_RANGE_DOT (BOX_ACTOR_ITEM_OUTLINE + BOX_ITEM_OUTLINE_MAX)
+// How many copies of the item icon that outline it there are
 #define BOX_ITEM_OUTLINE_MAX 8
 
 // Sets an actor's animation

@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "app/pokemon_status/pokemon_status.h"
+#include "constants/types.h"
 #include "gfl/g3d/g3d_system.h"
 #include "gfl/graphics/graphics_bmp_window.h"
 #include "gfl/graphics/graphics_cell_actor.h"
@@ -23,8 +24,6 @@
 #define PSTA_RESOURCE_CHAR(i) (12 + (i))
 #define PSTA_RESOURCE_CELL(i) (25 + (i))
 #define PSTA_RESOURCE_COUNT 38
-
-#define PSTA_TYPE_COUNT 17
 
 // PokemonStatusWork.shownPage before the first page is drawn
 #define PSTA_PAGE_NONE 4
@@ -136,7 +135,7 @@ struct PokemonStatusWork {
     PokemonStatusSkillWork *skill;
     PokemonStatusRibbonWork *ribbon;
     u32 clResources[PSTA_RESOURCE_COUNT];
-    u32 typeIconChars[PSTA_TYPE_COUNT];
+    u32 typeIconChars[TYPE_COUNT];
     CellActorUnit *actorUnit;
     CellActor *buttons[PSTA_BUTTON_COUNT];
     CellActor *typeIcons[2];

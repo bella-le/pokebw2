@@ -4,6 +4,7 @@
 #include "types.h"
 #include "app/box/box.h"
 #include "app/name_input/name_input_setup.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/graphics/graphics_bg_system.h"
 #include "gfl/graphics/graphics_cell_actor.h"
@@ -233,8 +234,9 @@ enum {
 #define BOX_MARK_COUNT 6
 #define BOX_FRAME_COUNT 12
 #define BOX_POKEMON_ICON_COUNT 66
-#define BOX_ACTOR_MAX 145
-#define BOX_CHAR_RESOURCE_MAX 129
+// The type icons' and 128 others
+#define BOX_ACTOR_MAX (128 + TYPE_COUNT)
+#define BOX_CHAR_RESOURCE_MAX (112 + TYPE_COUNT)
 #define BOX_PALETTE_RESOURCE_MAX 11
 #define BOX_CELL_RESOURCE_MAX 13
 

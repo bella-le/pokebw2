@@ -66,6 +66,11 @@
         "special_attack": 45,
         "special_defense": 35
     },
+    "generations": {
+        "GEN_6": {
+            "types": [ "TYPE_PSYCHIC", "TYPE_FAIRY" ]
+        }
+    },
     "types": [ "TYPE_PSYCHIC", "TYPE_PSYCHIC" ],
     "catch_rate": 235,
     "evolution_stage": 1,
