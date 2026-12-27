@@ -45,7 +45,8 @@ struct OpcodePermissions {
 // The global scripts: each range of script IDs with its script file and text bank. FieldScript_ResolveSCRID takes
 // the first entry that starts at or below the ID, so the ranges come in descending order. Ranges that share a script
 // file or text bank share its constant, which the generated lists name after one of those ranges
-static const GlobalScriptEntry GLOBAL_SCRIPT_TABLE[60] = {
+static const GlobalScriptEntry GLOBAL_SCRIPT_TABLE[] = {
+    { 10915, 10919, SCRIPTS_GLOBAL_DEBUG_MENU, ARCID_SCRIPT_MESSAGE, SCRIPT_TEXT_GLOBAL_DEBUG_MENU },
     { 10885, 10914, SCRIPTS_GLOBAL_PLASMA_FRIGATE, ARCID_SCRIPT_MESSAGE, SCRIPT_TEXT_GLOBAL_PLASMA_FRIGATE },
     { 10865, 10884, SCRIPTS_GLOBAL_POKESTAR_MOVIE, ARCID_SCRIPT_MESSAGE, SCRIPT_TEXT_GLOBAL_POKESTAR_MOVIE },
     { 10860, 10864, SCRIPTS_GLOBAL_XTRANSCEIVER, ARCID_SCRIPT_MESSAGE, SCRIPT_TEXT_GLOBAL_XTRANSCEIVER },

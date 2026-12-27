@@ -271,6 +271,9 @@ void FieldScriptEnv_ShowListMenu(FieldScriptEnv *env) {
     u32 rows;
     BOOL scrolls;
     u32 height;
+#ifdef EXPANSION
+    u32 listTop = 0;
+#endif
 
     if (menu->flags & 0x80) {
         menu->flags &= 0x7f;
@@ -285,8 +288,21 @@ void FieldScriptEnv_ShowListMenu(FieldScriptEnv *env) {
     scrolls = count > 6 ? TRUE : FALSE;
     height = CalculationListMenuHeight(rows, request.rowHeight, request.lineSpacing, scrolls);
     ListMenuRequest_Set(&request, ListMenuCore_GetOptionCount(menu->options), menu->x, menu->y, width, height);
+#ifdef EXPANSION
+    // The original always starts at the top of the list, which leaves a cursor below the first page out of sight. Start
+    // where scrolling would have stopped: BmpMenuList keeps the cursor on the middle row until it reaches the last page
+    if (menu->cursor > rows / 2 && menu->cursor < count) {
+        listTop = menu->cursor - rows / 2;
+        if (listTop > count - rows) {
+            listTop = count - rows;
+        }
+    }
+    menu->ui = ListMenuUI_Create(messageBGSystem, &request, menu->options, ListMenu_ShowDescription, env, listTop,
+                                 menu->cursor - listTop, menu->flags);
+#else
     menu->ui = ListMenuUI_Create(messageBGSystem, &request, menu->options, ListMenu_ShowDescription, env, 0,
                                  menu->cursor, menu->flags);
+#endif
 }
 
 void FreeListMenuWork(ScriptListMenu *menu) {

@@ -67,8 +67,11 @@ of downloading a binary. To use your own build, pass `--dsd PATH` or copy it to 
   so fixes in incomplete files do not apply yet.
 - `python3 configure.py` builds the expansion, with the features chosen in `include/config/`, such as
   `B_CRIT_MULTIPLIER` in `config/battle.h`. Each is set to the generation whose behavior it takes.
-- `python3 configure.py --matching` leaves the features out (they are all `GEN_5`) and checks the ROM's SHA1, for as
-  long as the changes to the code are all behind configs.
+- `config/debug.h`'s `DEBUG_MENU` adds a debug menu to the field: hold R and press SELECT. It gives Pokémon and items,
+  starts battles, warps, and edits flags; its script is `res/field/scripts/global_debug_menu.s`. A field script that
+  uses an undefined name still assembles, with 0 in its place: check a new one with `llvm-nm -u` on its `.o` in `build/`.
+- `python3 configure.py --matching` leaves the features out (they are all `GEN_5`) and checks the ROM's SHA1, which
+  fails now that the expansion adds script and text files of its own.
 - `python3 configure.py --shift 0x100` moves the code to test changes in code size. See
   [Shifting](configs.md#shifting).
 

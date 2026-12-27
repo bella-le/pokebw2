@@ -10,11 +10,13 @@
 #include "communication/union/union_actor.h"
 #include "communication/union/union_main.h"
 #include "communication/union/union_oneself.h"
+#include "config/debug.h"
 #include "constants/abilities.h"
 #include "constants/directions.h"
 #include "constants/flags.h"
 #include "constants/moves.h"
 #include "constants/pokemon.h"
+#include "constants/script_ids.h"
 #include "entralink/entree_forest/entree_forest.h"
 #include "entralink/funfest/funfest_event_funfest.h"
 #include "entralink/hidden_hollow/hidden_hollow_generate.h"
@@ -176,6 +178,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field);
 static void GameData_UpdateGlobalStepCounter(GameData *gameData);
 static void GameData_UpdateUserStepCounter(GameData *gameData);
 static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work);
+#if DEBUG_MENU
+static GameEvent *CheckDebugMenuEvent(FieldInteractWork *work);
+#endif
 static GameEvent *CheckNoneDirectionTriggerScriptEvent(FieldInteractWork *work);
 static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir);
 static GameEvent *CheckMoveDirectionChangeTriggerScriptEvent(FieldInteractWork *work);
@@ -249,6 +254,13 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field 
         *scriptCalled = TRUE;
         return event;
     }
+#if DEBUG_MENU
+    event = CheckDebugMenuEvent(&work);
+    if (event != NULL) {
+        *scriptCalled = TRUE;
+        return event;
+    }
+#endif
     event = PleasureBoat_Update(gsys, *GameData_GetPleasureBoatPtr(work.gameData));
     if (event != NULL) {
         return event;
@@ -541,6 +553,12 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
     if (event != NULL) {
         return event;
     }
+#if DEBUG_MENU
+    event = CheckDebugMenuEvent(&work);
+    if (event != NULL) {
+        return event;
+    }
+#endif
     if (work.stepped) {
         GameData_UpdateGlobalStepCounter(work.gameData);
     }
@@ -753,6 +771,17 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
     }
     return NULL;
 }
+
+#if DEBUG_MENU
+static GameEvent *CheckDebugMenuEvent(FieldInteractWork *work) {
+    if (!work->canActor || !(work->held & PAD_BUTTON_R) || !(work->pressed & PAD_BUTTON_SELECT) ||
+        !GFL_WipeIsFinished()) {
+        return NULL;
+    }
+    FieldPlayer_ForceBrake(work->player);
+    return EventScriptCall_Create(work->gsys, SCRIPT_ID(DebugMenu_Global_Open), NULL, work->heapId);
+}
+#endif
 
 static GameEvent *CheckNoneDirectionTriggerScriptEvent(FieldInteractWork *work) {
     GameEvent *event = CheckQuicksandEvent(work);
