@@ -11,11 +11,21 @@
 #define B_CRIT_CHANCE GEN_LATEST
 // GEN_6: critical hits deal 1.5 times the damage instead of 2 times
 #define B_CRIT_MULTIPLIER GEN_LATEST
+// GEN_6: Steel no longer resists Ghost and Dark
+#define B_STEEL_RESISTANCES GEN_LATEST
+// The moves' power, accuracy, PP, priority, effect chances, targets and flags are those of this generation, from the
+// "generations" of res/moves/<move>/data.json
+#define B_UPDATED_MOVE_DATA GEN_LATEST
+// The species' base stats are those of this generation, from the "generations" of res/pokemon/<species>/data.json
+#define B_UPDATED_BASE_STATS GEN_LATEST
 
 #else
 
 #define B_CRIT_CHANCE GEN_5
 #define B_CRIT_MULTIPLIER GEN_5
+#define B_STEEL_RESISTANCES GEN_5
+#define B_UPDATED_MOVE_DATA GEN_5
+#define B_UPDATED_BASE_STATS GEN_5
 
 #endif // EXPANSION
 

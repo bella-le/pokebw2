@@ -66,6 +66,11 @@
         "special_attack": 47,
         "special_defense": 75
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "defense": 75, "special_defense": 85 }
+        }
+    },
     "types": [ "TYPE_BUG", "TYPE_BUG" ],
     "catch_rate": 150,
     "evolution_stage": 2,

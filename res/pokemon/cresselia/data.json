@@ -66,6 +66,11 @@
         "special_attack": 75,
         "special_defense": 130
     },
+    "generations": {
+        "GEN_9": {
+            "base_stats": { "defense": 110, "special_defense": 120 }
+        }
+    },
     "types": [ "TYPE_PSYCHIC", "TYPE_PSYCHIC" ],
     "catch_rate": 3,
     "evolution_stage": 3,

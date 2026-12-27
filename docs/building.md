@@ -79,7 +79,9 @@ That goes from the title screen into the saved game and opens the debug menu. `o
 - `python3 configure.py --bugfix` enables fixes guarded by `BUGFIX`. Only files marked complete are linked from C,
   so fixes in incomplete files do not apply yet.
 - `python3 configure.py` builds the expansion, with the features chosen in `include/config/`, such as
-  `B_CRIT_MULTIPLIER` in `config/battle.h`. Each is set to the generation whose behavior it takes.
+  `B_CRIT_MULTIPLIER` in `config/battle.h`. Each is set to the generation whose behavior it takes. Some choose the
+  values of the data in `res/` too, such as `B_UPDATED_MOVE_DATA`: see
+  [Later generations' values](data.md#later-generations-values).
 - `config/debug.h`'s `DEBUG_MENU` adds a debug menu to the field: hold R and press SELECT. It gives Pokémon and items,
   starts battles, warps, and edits flags; its script is `res/field/scripts/global_debug_menu.s`. A field script that
   uses an undefined name still assembles, with 0 in its place: check a new one with `llvm-nm -u` on its `.o` in `build/`.

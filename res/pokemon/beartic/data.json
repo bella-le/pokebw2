@@ -20,6 +20,11 @@
         "special_attack": 70,
         "special_defense": 80
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "attack": 130 }
+        }
+    },
     "types": [ "TYPE_ICE", "TYPE_ICE" ],
     "catch_rate": 60,
     "evolution_stage": 2,

@@ -33,5 +33,11 @@
         "MOVE_FLAG_MIRROR_MOVE",
         "MOVE_FLAG_SOUND",
         "MOVE_FLAG_BYPASS_SUBSTITUTE"
-    ]
+    ],
+    "generations": {
+        "GEN_6": {
+            "accuracy": 101,
+            "flags": [ "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_SOUND", "MOVE_FLAG_BYPASS_SUBSTITUTE" ]
+        }
+    }
 }

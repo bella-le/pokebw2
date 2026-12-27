@@ -66,6 +66,11 @@
         "special_attack": 65,
         "special_defense": 85
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "hp": 65, "defense": 95, "special_defense": 95 }
+        }
+    },
     "types": [ "TYPE_WATER", "TYPE_ROCK" ],
     "catch_rate": 60,
     "evolution_stage": 2,

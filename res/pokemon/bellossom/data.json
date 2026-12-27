@@ -66,6 +66,11 @@
         "special_attack": 90,
         "special_defense": 100
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "defense": 95 }
+        }
+    },
     "types": [ "TYPE_GRASS", "TYPE_GRASS" ],
     "catch_rate": 45,
     "evolution_stage": 3,

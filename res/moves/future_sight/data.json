@@ -27,5 +27,8 @@
     "heal": 0,
     "target": "MOVE_TARGET_SELECTED",
     "stat_changes": [],
-    "flags": []
+    "flags": [],
+    "generations": {
+        "GEN_6": { "power": 120 }
+    }
 }

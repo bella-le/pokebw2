@@ -66,6 +66,11 @@
         "special_attack": 85,
         "special_defense": 75
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "attack": 102 }
+        }
+    },
     "types": [ "TYPE_POISON", "TYPE_GROUND" ],
     "catch_rate": 45,
     "evolution_stage": 3,

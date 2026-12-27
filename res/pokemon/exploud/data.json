@@ -66,6 +66,11 @@
         "special_attack": 91,
         "special_defense": 63
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "special_defense": 73 }
+        }
+    },
     "types": [ "TYPE_NORMAL", "TYPE_NORMAL" ],
     "catch_rate": 45,
     "evolution_stage": 3,

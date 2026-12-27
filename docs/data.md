@@ -54,6 +54,7 @@ The sources come in these kinds:
   the archives from the files (`DATA_PACKS` in `configure.py`), validating each file against its schema and naming
   the file and field of any mistake. Files are ordered by the constant lists, not by their names, so adding an entry
   is adding its constant and its file; the build notices new, removed and renamed files by itself.
+  The later generations' values are in the same files, see [Later generations' values](#later-generations-values).
 - **Assembly**, for the field and trainer AI scripts, which are code more than data, as pret keeps them: one source
   file per entry, in archive order, assembled with the macros in `include/asm/` (`ARCHIVES` in `configure.py`).
 - **glTF 2.0**, for map models under `res/field/maps/models/<model>/` and field prop models under
@@ -289,13 +290,42 @@ for `PmsWordsGreetings_Text_Hello`; rename a word by its ID). The input screen's
 initial (`app/easy_chat/easy_chat_input_data.c`) and the code's other words use these names, so a word added to a file renumbers the words
 after it everywhere; the input screen's lists are still edited by hand to offer it.
 
+## Later generations' values
+
+A move's or species' `data.json` keeps this game's values in its own fields. Its `generations` has what each later
+generation changed, with the new values:
+
+```json
+    "power": 40,
+    "pp": 10,
+    ...
+    "generations": {
+        "GEN_6": { "power": 60, "pp": 25 }
+    }
+```
+
+The packer applies the changes in order, up to the generation that `include/config/battle.h` chooses:
+`B_UPDATED_MOVE_DATA` for the moves and `B_UPDATED_BASE_STATS` for the species' `base_stats`. So a move that changed in
+Gen 6 and again in Gen 7 has both, and `GEN_6` gives Gen 6's values. An object's changes have only the fields that
+changed (`"inflicts": { "chance": 50 }`), and a list, such as `flags`, is the whole new list. The packer checks the
+result against the schema too.
+
+`tools/data/expansion_config.py` reads the header, whose config the code can use as well. `configure.py` makes the
+packers of `DATA_PACK_CONFIGS` depend on it, so a changed config repacks the data, and passes them `--expansion`;
+without it, as in a `--matching` build, they pack this game's values. To give another packer such changes, add it
+there, and `generations` to its schema.
+
+Only what the battle code can already do is in the data. The changes that need code, such as sound moves that hit
+through a Substitute, are not. The values were taken from Pokémon Showdown's data and checked against
+pokeemerald-expansion's.
+
 ## Species
 
 Each species has a directory in `res/pokemon/`, named after its constant (`bulbasaur/` for `SPECIES_BULBASAUR`), as
 pokeplatinum's `res/pokemon/`. Its `data.json` holds everything the game keeps about it in five archives: its record of
 the species data (`a/0/1/6`, the 0x4c bytes that `PML_PersonalGetParam` reads), its level-up moves (`a/0/1/8`), its
 evolutions (`a/0/1/9`), its baby species (`a/0/2/0`) and its egg moves (`a/1/2/4`). `res/pokemon/species.schema.json`
-documents each field.
+documents each field, and `generations` has the [later generations' base stats](#later-generations-values).
 
 ```json
 {
@@ -391,7 +421,7 @@ and the musical takes its forms from (`musical/musical_multi_cell_sprite.c`), is
 from this game's: the fields, as `data.json` names them, of the 69 species whose records differ, such as Pikachu's held
 items; the 18 forms that had records of their own then, the first of `forms.json`, with their differences; and Black
 and White's Unova Pokédex, the species in its order. Every other field is the species' `data.json`'s, so the record
-follows an edit to it. A record stops after the type tutor's word of tutor moves, Black and White's only tutor.
+follows an edit to it, but not the later generations' base stats. A record stops after the type tutor's word of tutor moves, Black and White's only tutor.
 `tools/data/personal_bw1_data.py` packs it, the same in both versions, and `black_white.schema.json` describes the
 fields.
 
@@ -595,7 +625,8 @@ wave, add its WAV after the last and its entry to `waves`, and an instrument tha
 Each move has a directory in `res/moves/`, named after its constant (`thunderbolt/` for `MOVE_THUNDERBOLT`), whose
 `data.json` is its record of the move data (`a/0/2/1`, the 0x24 bytes that `PML_MoveGetParamCore` reads).
 `tools/data/move_data.py pack` builds the archive in the order of `generated/moves.txt`, and
-`res/moves/move.schema.json` documents each field.
+`res/moves/move.schema.json` documents each field. `generations` has the
+[later generations' values](#later-generations-values).
 
 ```json
 {

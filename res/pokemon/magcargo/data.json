@@ -66,6 +66,11 @@
         "special_attack": 80,
         "special_defense": 80
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "hp": 60, "special_attack": 90 }
+        }
+    },
     "types": [ "TYPE_FIRE", "TYPE_ROCK" ],
     "catch_rate": 75,
     "evolution_stage": 2,

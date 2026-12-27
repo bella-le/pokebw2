@@ -33,5 +33,13 @@
             "chance": 0
         }
     ],
-    "flags": [ "MOVE_FLAG_PROTECT", "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE" ]
+    "flags": [ "MOVE_FLAG_PROTECT", "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE" ],
+    "generations": {
+        "GEN_6": {
+            "effect": "BATTLE_EFFECT_SPEED_DOWN_2",
+            "stat_changes": [
+                { "stat": "BATTLEMON_SPEED_STAGE", "stages": -2, "chance": 0 }
+            ]
+        }
+    }
 }

@@ -33,5 +33,8 @@
             "chance": 20
         }
     ],
-    "flags": [ "MOVE_FLAG_CONTACT", "MOVE_FLAG_PROTECT", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_PUNCH" ]
+    "flags": [ "MOVE_FLAG_CONTACT", "MOVE_FLAG_PROTECT", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_PUNCH" ],
+    "generations": {
+        "GEN_6": { "power": 90, "accuracy": 90 }
+    }
 }

@@ -66,6 +66,11 @@
         "special_attack": 45,
         "special_defense": 80
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "attack": 90 }
+        }
+    },
     "types": [ "TYPE_BUG", "TYPE_POISON" ],
     "catch_rate": 45,
     "evolution_stage": 3,

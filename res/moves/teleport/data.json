@@ -27,5 +27,8 @@
     "heal": 0,
     "target": "MOVE_TARGET_USER",
     "stat_changes": [],
-    "flags": []
+    "flags": [],
+    "generations": {
+        "GEN_8": { "priority": -6 }
+    }
 }

@@ -27,5 +27,14 @@
     "heal": 0,
     "target": "MOVE_TARGET_SELECTED",
     "stat_changes": [],
-    "flags": [ "MOVE_FLAG_CONTACT", "MOVE_FLAG_PROTECT", "MOVE_FLAG_MIRROR_MOVE" ]
+    "flags": [ "MOVE_FLAG_CONTACT", "MOVE_FLAG_PROTECT", "MOVE_FLAG_MIRROR_MOVE" ],
+    "generations": {
+        "GEN_8": {
+            "quality": "MOVE_QUALITY_DAMAGE_USER_STAT_CHANGE",
+            "power": 50,
+            "stat_changes": [
+                { "stat": "BATTLEMON_SPEED_STAGE", "stages": 1, "chance": 100 }
+            ]
+        }
+    }
 }

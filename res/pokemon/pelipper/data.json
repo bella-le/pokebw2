@@ -66,6 +66,11 @@
         "special_attack": 85,
         "special_defense": 70
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "special_attack": 95 }
+        }
+    },
     "types": [ "TYPE_WATER", "TYPE_FLYING" ],
     "catch_rate": 45,
     "evolution_stage": 2,

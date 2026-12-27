@@ -49,6 +49,16 @@
             }
         },
         "base_stats": { "$ref": "#/$defs/stats", "description": "Base stats, 0 to 255 each" },
+        "generations": {
+            "type": "object", "additionalProperties": false,
+            "description": "The changes of the generations after this game's, which the expansion's build applies in order up to B_UPDATED_BASE_STATS of include/config/battle.h. The fields beside this one are the original game's",
+            "properties": {
+                "GEN_6": { "$ref": "#/$defs/changes" },
+                "GEN_7": { "$ref": "#/$defs/changes" },
+                "GEN_8": { "$ref": "#/$defs/changes" },
+                "GEN_9": { "$ref": "#/$defs/changes" }
+            }
+        },
         "types": {
             "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/type" },
             "description": "The two types, the same twice for a single type"
@@ -200,6 +210,23 @@
                 "speed": { "$ref": "#/$defs/u8" },
                 "special_attack": { "$ref": "#/$defs/u8" },
                 "special_defense": { "$ref": "#/$defs/u8" }
+            }
+        },
+        "changes": {
+            "type": "object", "additionalProperties": false,
+            "description": "What a generation changed, with its values",
+            "properties": {
+                "base_stats": {
+                    "type": "object", "additionalProperties": false, "description": "The base stats that changed",
+                    "properties": {
+                        "hp": { "$ref": "#/$defs/u8" },
+                        "attack": { "$ref": "#/$defs/u8" },
+                        "defense": { "$ref": "#/$defs/u8" },
+                        "speed": { "$ref": "#/$defs/u8" },
+                        "special_attack": { "$ref": "#/$defs/u8" },
+                        "special_defense": { "$ref": "#/$defs/u8" }
+                    }
+                }
             }
         },
         "type": { "type": "string", "x-constant": "TYPE_" },

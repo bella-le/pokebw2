@@ -66,6 +66,11 @@
         "special_attack": 60,
         "special_defense": 60
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "speed": 110 }
+        }
+    },
     "types": [ "TYPE_NORMAL", "TYPE_FLYING" ],
     "catch_rate": 45,
     "evolution_stage": 2,

@@ -27,5 +27,8 @@
     "heal": 0,
     "target": "MOVE_TARGET_USER",
     "stat_changes": [],
-    "flags": [ "MOVE_FLAG_SNATCH", "MOVE_FLAG_HEAL" ]
+    "flags": [ "MOVE_FLAG_SNATCH", "MOVE_FLAG_HEAL" ],
+    "generations": {
+        "GEN_9": { "pp": 5 }
+    }
 }
