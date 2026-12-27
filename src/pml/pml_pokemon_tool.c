@@ -38,7 +38,6 @@ enum {
     PERSONAL_ABILITY_COUNT_2 = 2,
 };
 
-#define NATURE_COUNT 25
 // The stats a nature changes
 #define NATURE_STAT_COUNT 5
 // The flavors a nature likes and dislikes, the columns of sStatNatureAdjust
