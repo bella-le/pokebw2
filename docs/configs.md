@@ -244,7 +244,9 @@ Black 2 is an NDS/DSi hybrid built with the TWL-SDK, which differs from DS-only 
 - Every 0x400-byte sector of the ROM is covered by a SHA1-HMAC digest, and the header holds SHA1-HMACs of each
   program. The build recomputes all of these.
 - The digests of the ARM9 secure area are computed over its encrypted form. Without an ARM7 BIOS the build reuses
-  the original values, which stay valid as long as the secure area is unchanged.
+  the original values, which stay valid as long as the secure area is unchanged. dsd checks the first 0x4000 bytes,
+  which include ARM9 main's compressed size, and that can change with any overlay, since main holds their digests. A
+  modified build (any but `--matching`) skips the check with `tools/build/modified_rom_config.py`.
 - The secure area, `0x02004000` to `0x02004800`, is NitroSDK's system call library, which Nintendo builds for each
   game: 18 Thumb BIOS stubs at places of the game's own among filler bytes, in another order in each version
   (`lib/nitro/src/syscall/secure_area.s`). The stubs are assembled, and the filler comes from the base ROM like the

@@ -6,6 +6,7 @@
 #include "battle/battle_tables.h"
 #include "battle/select/select_position_pokemon.h"
 #include "battle/server/server_calculation.h"
+#include "config/battle.h"
 #include "constants/battle.h"
 #include "constants/moves.h"
 #include "constants/pokemon.h"
@@ -38,7 +39,13 @@ BattleCalculationWork g_BattleCalculationWork;
 // stage ratio tables are each declared in the reverse of the ROM's order
 
 // The chance of a critical hit at each critical hit stage is 1 in this
+#if B_CRIT_CHANCE >= GEN_7
+const u8 CRITICAL_HIT_CHANCES[5] = { 24, 8, 2, 1, 1 };
+#elif B_CRIT_CHANCE >= GEN_6
+const u8 CRITICAL_HIT_CHANCES[5] = { 16, 8, 2, 1, 1 };
+#else
 const u8 CRITICAL_HIT_CHANCES[5] = { 16, 8, 4, 3, 2 };
+#endif
 
 // The damage multiplier in quarters of each type effectiveness
 const u8 TYPE_EFFECTIVENESS_QUARTERS[6] = { 0, 1, 2, 4, 8, 16 };

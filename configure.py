@@ -641,10 +641,12 @@ def get_dsd(tools_dir: Path, from_source: bool) -> Path:
     return dsd
 
 
-def add_version(n: Writer, version: str, dsd: Path, bugfix: bool, shift: int) -> tuple[list[Path], list[str]]:
-    """Adds the build steps of one version. Returns its check targets and dsd config files. A build with the bugs fixed
-    or with its code shifted does not match, so its only targets are the ROM and its archives."""
-    matching = not bugfix and not shift
+def add_version(n: Writer, version: str, dsd: Path, bugfix: bool, expansion: bool,
+                shift: int) -> tuple[list[Path], list[str]]:
+    """Adds the build steps of one version. Returns its check targets and dsd config files. A build with the bugs fixed,
+    with the expansion's features or with its code shifted does not match, so its only targets are the ROM and its
+    archives."""
+    matching = not bugfix and not expansion and not shift
     baserom = Path("orig") / f"baserom_{version}.nds"
     extract_dir = Path("extract") / version
     config_dir = Path("config") / version
@@ -695,6 +697,7 @@ def add_version(n: Writer, version: str, dsd: Path, bugfix: bool, shift: int) ->
     # incomplete ones are still compiled so objdiff can compare them. A file in config/deadstrip.toml is compiled to an
     # object under unstripped/, which the strip turns into the one at the usual path.
     version_defines = VERSIONS[version]["defines"] + (["BUGFIX"] if bugfix else [])
+    version_defines += ["EXPANSION"] if expansion else []
     defines = " ".join(f"-d {define}" for define in version_defines)
     as_defines = " ".join(f"-D{define}" for define in version_defines)
     objects = []
@@ -856,7 +859,12 @@ def add_version(n: Writer, version: str, dsd: Path, bugfix: bool, shift: int) ->
 
     rom_config = build_dir / "build" / "rom_config.yaml"
     n.build([rom_config], "rom_config", [arm9_o], variables={"config": str(arm9_config)})
-    n.build([rom], "rom_build", [rom_config], implicit=[files_ok, *archives])
+    packed_config = rom_config
+    if not matching:
+        packed_config = rom_config.with_name("rom_config_modified.yaml")
+        n.build([packed_config], "modified_rom_config", [rom_config],
+                implicit=["tools/build/modified_rom_config.py"])
+    n.build([rom], "rom_build", [packed_config], implicit=[files_ok, *archives])
 
     modules_ok = stamp_dir / "modules.ok"
     n.build([modules_ok], "check_modules", [rom_config], variables={"config": str(arm9_config)})
@@ -908,6 +916,8 @@ def main():
                              "code sizes; the ROMs no longer match. A multiple of 32, such as 0x100")
     parser.add_argument("--bugfix", action="store_true",
                         help="fix the game's bugs that are marked with BUGFIX in the source; the ROMs no longer match")
+    parser.add_argument("--matching", action="store_true",
+                        help="leave out the expansion's features and check the ROMs against the originals")
     args = parser.parse_args()
 
     versions = args.versions or [v for v in VERSIONS if (ROOT / "orig" / f"baserom_{v}.nds").exists()]
@@ -999,6 +1009,7 @@ def main():
     # needs a backup suffix after -i, which GNU sed also takes
     n.rule("rom_config", "$dsd rom config --elf $in --config $config && sed -i.bak "
            "'s|^files_dir: .*|files_dir: ../files|' $out && rm $out.bak", "Configuring ROM for $config")
+    n.rule("modified_rom_config", "$python tools/build/modified_rom_config.py $in $out", "Generating $out")
     n.rule("rom_build", "$dsd rom build --config $in --rom $out", "Building $out")
     n.rule("check_modules", "$dsd check modules --config-path $config --fail && touch $out", "Checking modules")
     n.rule("sha1", "sha1sum --quiet -c $in && touch $out", "Checking $rom")
@@ -1014,6 +1025,7 @@ def main():
     n.rule("progress", "$python tools/build/progress.py $in", "Progress")
     # A regeneration keeps the options that chose the tools, so that a build with another dsd keeps it
     configure_args = [*args.versions, *(["--bugfix"] if args.bugfix else []),
+                      *(["--matching"] if args.matching else []),
                       *([f"--shift {args.shift:#x}"] if args.shift else []),
                       *([f"--dsd {shlex.quote(str(args.dsd.resolve()))}"] if args.dsd else []),
                       *(["--dsd-from-source"] if args.dsd_from_source else []),
@@ -1085,7 +1097,7 @@ def main():
 
     checks, configs = [], []
     for version in versions:
-        version_checks, version_configs = add_version(n, version, dsd, args.bugfix, args.shift)
+        version_checks, version_configs = add_version(n, version, dsd, args.bugfix, not args.matching, args.shift)
         checks += version_checks
         configs += version_configs
 
@@ -1115,8 +1127,9 @@ def main():
     (ROOT / "build.ninja").write_text(n.out.getvalue())
     write_compile_flags()
     fixes = ", with the bugs fixed" if args.bugfix else ""
+    expansion = ", with the expansion's features" if not args.matching else ""
     shifted = f", with the code shifted by {args.shift:#x} bytes" if args.shift else ""
-    print(f"Wrote build.ninja for {', '.join(versions)}{fixes}{shifted}, now run ninja")
+    print(f"Wrote build.ninja for {', '.join(versions)}{fixes}{expansion}{shifted}, now run ninja")
 
 
 if __name__ == "__main__":

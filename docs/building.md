@@ -65,8 +65,11 @@ of downloading a binary. To use your own build, pass `--dsd PATH` or copy it to 
 
 - `python3 configure.py --bugfix` enables fixes guarded by `BUGFIX`. Only files marked complete are linked from C,
   so fixes in incomplete files do not apply yet.
+- `python3 configure.py` builds the expansion, with the features chosen in `include/config/`, such as
+  `B_CRIT_MULTIPLIER` in `config/battle.h`. Each is set to the generation whose behavior it takes.
+- `python3 configure.py --matching` leaves the features out (they are all `GEN_5`) and checks the ROM's SHA1, for as
+  long as the changes to the code are all behind configs.
 - `python3 configure.py --shift 0x100` moves the code to test changes in code size. See
   [Shifting](configs.md#shifting).
 
-Run `ninja` after configuring. These builds skip the matching checks. Configure again without the option to restore
-the standard matching build.
+Run `ninja` after configuring. Every build but `--matching` skips the matching checks.

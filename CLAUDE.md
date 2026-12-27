@@ -7,6 +7,19 @@ the workflow and tools in `docs/decompiling.md`, MWCC's behavior in `docs/matchi
 and points to the skills that carry the procedures. `CONTRIBUTING.md` has the same rules for human contributors: when
 a rule here changes, change it there too.
 
+## This fork is an expansion
+
+This fork adds features in the style of pokeemerald-expansion, and no longer aims to match the original ROMs. The user
+chose this on 2026-12-26. Where it conflicts with the rules below or with a skill, this section wins:
+- The ROMs don't have to match: no SHA1 checks, probes, matching work or `docs/nonmatching-functions.md` rows for
+  changed code. A change is done when `ninja` builds the ROM without compiler warnings.
+- One base ROM is enough to build. A build of only one version says nothing about the other, so say which was built.
+- Features that change the game's behavior get a config in `include/config/`, compared with `>=` (`#if B_CRIT_MULTIPLIER >= GEN_6`).
+- The rules on natural C, names and file layout still apply.
+- **Never add a Claude co-author** to a commit: no `Co-Authored-By: Claude` line or any other Claude attribution, whatever
+  the tool's defaults say. The user chose this on 2026-12-26.
+- White 2 is the version this fork builds and tests.
+
 ## Rules
 
 - **Both ROMs stay byte for byte.** Every change ends with `ninja`, which compiles every source file, complete or

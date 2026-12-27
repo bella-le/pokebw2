@@ -24,6 +24,7 @@
 #include "battle/server/server_flow.h"
 #include "battle/server/server_flow_sub.h"
 #include "battle/server/server_handler_work.h"
+#include "config/battle.h"
 #include "constants/abilities.h"
 #include "constants/battle.h"
 #include "constants/moves.h"
@@ -3754,7 +3755,11 @@ BOOL ServerEvent_CalculationDamage(BattleServerFlow *flow, BattleMon *attacker, 
             value = FixedRound(value, mod);
         }
         if (critical) {
+#if B_CRIT_MULTIPLIER >= GEN_6
+            value = value * 3 / 2;
+#else
             value *= 2;
+#endif
         }
         if (!ReturnZero(flow->mainModule, 7) && BattleServerFlow_UsesDamageRoll(flow)) {
             u16 roll;
