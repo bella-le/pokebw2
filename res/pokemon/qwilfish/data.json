@@ -66,6 +66,11 @@
         "special_attack": 55,
         "special_defense": 55
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "defense": 85 }
+        }
+    },
     "types": [ "TYPE_WATER", "TYPE_POISON" ],
     "catch_rate": 45,
     "evolution_stage": 1,

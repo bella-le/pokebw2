@@ -1,5 +1,6 @@
 // The ROM names this file wbt_system.c.
 #include "types.h"
+#include "config/battle.h"
 #include "constants/moves.h"
 #include "constants/regulations.h"
 #include "constants/types.h"
@@ -504,7 +505,14 @@ void WorldTournamentSystem_PlayFirstRounds(WorldTournamentSystem *sys, MATHRandC
     }
 }
 
-// The type chart, in damage multiples of 4
+// What Ghost and Dark deal to Steel, as in the battle's TYPE_CHART
+#if B_STEEL_RESISTANCES >= GEN_6
+#define GHOST_DARK_DAMAGE_TO_STEEL WORLD_TOURNAMENT_TYPE_DAMAGE_NEUTRAL
+#else
+#define GHOST_DARK_DAMAGE_TO_STEEL WORLD_TOURNAMENT_TYPE_DAMAGE_RESISTED
+#endif
+
+// The type chart, in damage multiples of 4, a copy of the battle's TYPE_CHART (server_calculation.c)
 // clang-format off
 static const u8 sTypeChart[17][17] = {
     { 4, 4, 4, 4, 4, 2, 4, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4 },
@@ -514,7 +522,7 @@ static const u8 sTypeChart[17][17] = {
     { 4, 4, 0, 8, 4, 8, 2, 4, 8, 8, 4, 2, 8, 4, 4, 4, 4 },
     { 4, 2, 8, 4, 2, 4, 8, 4, 2, 8, 4, 4, 4, 4, 8, 4, 4 },
     { 4, 2, 2, 2, 4, 4, 4, 2, 2, 2, 4, 8, 4, 8, 4, 4, 8 },
-    { 0, 4, 4, 4, 4, 4, 4, 8, 2, 4, 4, 4, 4, 8, 4, 4, 2 },
+    { 0, 4, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2 },
     { 4, 4, 4, 4, 4, 8, 4, 4, 2, 2, 2, 4, 2, 4, 8, 4, 4 },
     { 4, 4, 4, 4, 4, 2, 8, 4, 8, 2, 2, 8, 4, 4, 8, 2, 4 },
     { 4, 4, 4, 4, 8, 8, 4, 4, 4, 8, 2, 2, 4, 4, 4, 2, 4 },
@@ -523,7 +531,7 @@ static const u8 sTypeChart[17][17] = {
     { 4, 8, 4, 8, 4, 4, 4, 4, 2, 4, 4, 4, 4, 2, 4, 4, 0 },
     { 4, 4, 8, 4, 8, 4, 4, 4, 2, 2, 2, 8, 4, 4, 2, 8, 4 },
     { 4, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 8, 4 },
-    { 4, 2, 4, 4, 4, 4, 4, 8, 2, 4, 4, 4, 4, 8, 4, 4, 2 },
+    { 4, 2, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2 },
 };
 
 // clang-format on

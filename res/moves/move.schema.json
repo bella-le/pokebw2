@@ -87,9 +87,57 @@
                 "description": "A MOVE_FLAG_* constant, or the value of a flag that has none"
             },
             "description": "The move's flags"
+        },
+        "generations": {
+            "type": "object", "additionalProperties": false,
+            "description": "The changes of the generations after this game's, which the expansion's build applies in order up to B_UPDATED_MOVE_DATA of include/config/battle.h. The fields above are the original game's",
+            "properties": {
+                "GEN_6": { "$ref": "#/$defs/changes" },
+                "GEN_7": { "$ref": "#/$defs/changes" },
+                "GEN_8": { "$ref": "#/$defs/changes" },
+                "GEN_9": { "$ref": "#/$defs/changes" }
+            }
         }
     },
     "$defs": {
+        "changes": {
+            "type": "object", "additionalProperties": false,
+            "description": "The fields that a generation changed, with its values: a list is the whole new list, and inflicts and hits have only the fields that changed",
+            "properties": {
+                "type": { "$ref": "#/properties/type" },
+                "quality": { "$ref": "#/properties/quality" },
+                "category": { "$ref": "#/properties/category" },
+                "power": { "$ref": "#/properties/power" },
+                "accuracy": { "$ref": "#/properties/accuracy" },
+                "pp": { "$ref": "#/properties/pp" },
+                "priority": { "$ref": "#/properties/priority" },
+                "hits": {
+                    "type": "object", "additionalProperties": false,
+                    "properties": {
+                        "min": { "$ref": "#/properties/hits/properties/min" },
+                        "max": { "$ref": "#/properties/hits/properties/max" }
+                    }
+                },
+                "inflicts": {
+                    "type": "object", "additionalProperties": false,
+                    "properties": {
+                        "condition": { "$ref": "#/properties/inflicts/properties/condition" },
+                        "chance": { "$ref": "#/properties/inflicts/properties/chance" },
+                        "duration": { "$ref": "#/properties/inflicts/properties/duration" },
+                        "min_turns": { "$ref": "#/properties/inflicts/properties/min_turns" },
+                        "max_turns": { "$ref": "#/properties/inflicts/properties/max_turns" }
+                    }
+                },
+                "crit_stage": { "$ref": "#/properties/crit_stage" },
+                "flinch_chance": { "$ref": "#/properties/flinch_chance" },
+                "effect": { "$ref": "#/properties/effect" },
+                "drain": { "$ref": "#/properties/drain" },
+                "heal": { "$ref": "#/properties/heal" },
+                "target": { "$ref": "#/properties/target" },
+                "stat_changes": { "$ref": "#/properties/stat_changes" },
+                "flags": { "$ref": "#/properties/flags" }
+            }
+        },
         "u8": { "type": "integer", "minimum": 0, "maximum": 255 },
         "s8": { "type": "integer", "minimum": -128, "maximum": 127 }
     }

@@ -3,7 +3,7 @@
 dump writes them from the ROM once, and pack builds the archives from them, which the build does.
 
     species_data.py dump extract/b2_us/files res/pokemon
-    species_data.py pack res/pokemon PERSONAL LEVELUP EVOLUTIONS BABIES GROWTH EGG_MOVES
+    species_data.py pack res/pokemon PERSONAL LEVELUP EVOLUTIONS BABIES GROWTH EGG_MOVES [--expansion]
 
 A record holds what the game keeps in four archives: the species data (a/0/1/6), its level-up moves (a/0/1/8), its
 evolutions (a/0/1/9) and its baby species (a/0/2/0), and a species' file its egg moves too (a/1/2/4).
@@ -22,6 +22,9 @@ A species' egg moves (a/1/2/4, one entry per species, a count and the moves) are
 SPECIES_NONE's entry is empty, so its file has none; only the national Pokédex's species have entries.
 Species records also keep cry_volume from a/1/9/1; pokemon_cries.py packs that archive.
 
+A file's own fields are the original game's. With --expansion, pack applies the later generations' base stats in its
+"generations", up to B_UPDATED_BASE_STATS of include/config/battle.h (expansion_config.py).
+
 The experience tables of the growth rates (a/0/1/7) are res/pokemon/growth_rates.csv: a row per level from 0 to 100
 and a column per table, in archive order, each headed by its GROWTH_* constant. The two tables after the growth rates
 are copies of GROWTH_MEDIUM_FAST's that nothing names, headed EXTRA.
@@ -37,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.data.datajson import DataError, label, load, load_schema, name, value, write  # noqa: E402
+from tools.data.expansion_config import config_value, for_generation  # noqa: E402
 from tools.data.gen_constants import load as load_list  # noqa: E402
 from tools.data.narc import read_narc, write_narc  # noqa: E402
 from tools.text.text_data import message_lines  # noqa: E402
@@ -330,15 +334,16 @@ def record_bytes(data: dict, first_form: int, tutors_by_bit: list[list[str]], wh
     )
 
 
-def pack(root: Path, outputs: list[Path]):
+def pack(root: Path, outputs: list[Path], expansion: bool):
     schema = load_schema(root / "species.schema.json")
+    generation = config_value("config/battle.h", "B_UPDATED_BASE_STATS", expansion)
     files, with_babies, first_forms = record_files(root)
     national = national_species()
     personal, levelup, evolutions, babies, dex, egg_moves = [], [], [], [], [], []
     tutors_by_bit = tutor_moves()
     for index, path in enumerate(files):
         where = label(path)
-        data = load(path, schema)
+        data = for_generation(load(path, schema), generation, schema, where)
         if (index < with_babies) != ("baby_species" in data and "regional_dex_number" in data):
             raise DataError(f"{where}: a species has baby_species and regional_dex_number, and a form has neither")
         species_name = f"SPECIES_{path.parent.name.upper()}"
@@ -377,12 +382,14 @@ def main():
     pack_parser.add_argument("outputs", type=Path, nargs=6, metavar="ARCHIVE",
                              help="the species data, level-up moves, evolutions, baby species, experience table and "
                                   "egg move archives")
+    pack_parser.add_argument("--expansion", action="store_true",
+                             help="apply the base stats of the later generations that include/config/battle.h chooses")
     args = parser.parse_args()
     if args.command == "dump":
         dump(args.files, args.output)
         return
     try:
-        pack(args.root, args.outputs)
+        pack(args.root, args.outputs, args.expansion)
     except DataError as error:
         sys.exit(f"error: {error}")
 

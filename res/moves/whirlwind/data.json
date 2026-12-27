@@ -27,5 +27,11 @@
     "heal": 0,
     "target": "MOVE_TARGET_SELECTED",
     "stat_changes": [],
-    "flags": [ "MOVE_FLAG_PROTECT", "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_BYPASS_SUBSTITUTE" ]
+    "flags": [ "MOVE_FLAG_PROTECT", "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_BYPASS_SUBSTITUTE" ],
+    "generations": {
+        "GEN_6": {
+            "accuracy": 101,
+            "flags": [ "MOVE_FLAG_REFLECTABLE", "MOVE_FLAG_MIRROR_MOVE", "MOVE_FLAG_BYPASS_SUBSTITUTE" ]
+        }
+    }
 }

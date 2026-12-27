@@ -66,6 +66,11 @@
         "special_attack": 125,
         "special_defense": 65
     },
+    "generations": {
+        "GEN_7": {
+            "base_stats": { "special_defense": 75 }
+        }
+    },
     "types": [ "TYPE_GRASS", "TYPE_PSYCHIC" ],
     "catch_rate": 45,
     "evolution_stage": 2,

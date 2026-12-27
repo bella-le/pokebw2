@@ -66,6 +66,11 @@
         "special_attack": 90,
         "special_defense": 50
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "special_attack": 100 }
+        }
+    },
     "types": [ "TYPE_BUG", "TYPE_FLYING" ],
     "catch_rate": 45,
     "evolution_stage": 3,

@@ -66,6 +66,11 @@
         "special_attack": 50,
         "special_defense": 40
     },
+    "generations": {
+        "GEN_6": {
+            "base_stats": { "defense": 40, "special_defense": 50 }
+        }
+    },
     "types": [ "TYPE_ELECTRIC", "TYPE_ELECTRIC" ],
     "catch_rate": 190,
     "evolution_stage": 2,

@@ -468,6 +468,10 @@ DATA_PACK_SOURCES = {"tools/data/pokemon_graphics.py": ["src/pml/pml_pokemon_ico
                      "tools/data/pokemon_cries.py": ["src/pml/pml_pokemon_icon.c"],
                      "tools/data/graphics_archive.py": ["res/fonts/font.schema.json",
                                                         "res/particles/particles.schema.json"]}
+# The packers that take values of the later generations as include/config/ chooses, each with the headers it reads. In
+# the expansion's build they get --expansion (tools/data/expansion_config.py).
+DATA_PACK_CONFIGS = {"tools/data/move_data.py": ["include/config/battle.h", "include/config/general.h"],
+                     "tools/data/species_data.py": ["include/config/battle.h", "include/config/general.h"]}
 
 
 def script_imports(script: str) -> list[str]:
@@ -827,12 +831,13 @@ def add_version(n: Writer, version: str, dsd: Path, bugfix: bool, expansion: boo
                          for p in ([ROOT / d] if (ROOT / d).is_file() else (ROOT / d).rglob("*")) if p.is_file())
         game = VERSIONS[version]["defines"][0].lower() if per_version else ""
         dependencies = sorted({script, *DATA_PACK_TOOLS, *script_imports(script), *DATA_PACK_SOURCES.get(script, []),
-                               *constant_sources})
+                               *DATA_PACK_CONFIGS.get(script, []), *constant_sources})
         scripts = ([assembled(source) for source in sorted((ROOT / data_dir).glob(PACK_SCRIPTS[script]))]
                    if script in PACK_SCRIPTS else [])
         n.build(outputs, "data_pack", sources, implicit=[*dependencies, *scripts], order_only=[files_ok],
                 variables={"script": script, "dir": data_dir, "game": game,
-                           "scripts": f"--scripts {' '.join(map(str, scripts))}" if scripts else ""})
+                           "scripts": f"--scripts {' '.join(map(str, scripts))}" if scripts else "",
+                           "expansion": "--expansion" if expansion and script in DATA_PACK_CONFIGS else ""})
         for path, archive in zip(paths, outputs):
             archive_ok = stamp_dir / "files" / f"{path.replace('/', '_')}.ok"
             n.build([archive_ok], "check_file", [archive], implicit=[extract_dir / "config.yaml"],
@@ -1001,7 +1006,7 @@ def main():
     n.rule("objcopy_bin", f"{shlex.quote(llvm_objcopy)} -O binary $in $out", "Converting $in")
     n.rule("narc", "$python tools/data/narc.py pack $out $in", "Packing $out")
     n.rule("text_pack", "$python tools/text/text_data.py pack $dir $out", "Packing $out")
-    n.rule("data_pack", "$python $script pack $dir $game $out $scripts", "Packing $dir")
+    n.rule("data_pack", "$python $script pack $dir $game $out $scripts $expansion", "Packing $dir")
     n.rule("check_file", "cmp $in $original && mkdir -p $$(dirname $out) && touch $out", "Checking $in")
     n.rule("files_tree", "$python tools/build/files_tree.py $source $output $built --stamp $out",
            "Linking the files of $output")

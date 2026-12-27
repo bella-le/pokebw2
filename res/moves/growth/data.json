@@ -38,5 +38,8 @@
             "chance": 0
         }
     ],
-    "flags": [ "MOVE_FLAG_SNATCH" ]
+    "flags": [ "MOVE_FLAG_SNATCH" ],
+    "generations": {
+        "GEN_6": { "pp": 20 }
+    }
 }

@@ -3,10 +3,13 @@
 once, and pack builds the archive (a/0/2/1) from them, which the build does.
 
     move_data.py dump extract/b2_us/files res/moves
-    move_data.py pack res/moves ARCHIVE
+    move_data.py pack res/moves ARCHIVE [--expansion]
 
 Each move is res/moves/<move>/data.json, named after its constant (pound/ for MOVE_POUND), and the archive has them
 in the order of generated/moves.txt. move.schema.json describes each field.
+
+A file's own fields are the original game's. With --expansion, pack applies the later generations' changes in its
+"generations", up to B_UPDATED_MOVE_DATA of include/config/battle.h (expansion_config.py).
 """
 import argparse
 import struct
@@ -15,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.data.datajson import DataError, constants, label, load, load_schema, name, value, write  # noqa: E402
+from tools.data.expansion_config import config_value, for_generation  # noqa: E402
 from tools.data.gen_constants import load as load_list  # noqa: E402
 from tools.data.narc import read_narc, write_narc  # noqa: E402
 from tools.text.text_data import message_lines  # noqa: E402
@@ -104,12 +108,14 @@ def move_bytes(data: dict, where: str) -> bytes:
     )
 
 
-def pack(root: Path, output: Path):
+def pack(root: Path, output: Path, expansion: bool):
     schema = load_schema(root / "move.schema.json")
+    generation = config_value("config/battle.h", "B_UPDATED_MOVE_DATA", expansion)
     members = []
     for move in ordered_moves():
         path = root / directory(move) / "data.json"
-        members.append(move_bytes(load(path, schema), label(path)))
+        data = for_generation(load(path, schema), generation, schema, label(path))
+        members.append(move_bytes(data, label(path)))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(write_narc(members))
 
@@ -123,12 +129,14 @@ def main():
     pack_parser = commands.add_parser("pack", help="build the move data archive from res/moves/")
     pack_parser.add_argument("root", type=Path)
     pack_parser.add_argument("output", type=Path)
+    pack_parser.add_argument("--expansion", action="store_true",
+                             help="apply the changes of the later generations that include/config/battle.h chooses")
     args = parser.parse_args()
     if args.command == "dump":
         dump(args.files, args.output)
         return
     try:
-        pack(args.root, args.output)
+        pack(args.root, args.output, args.expansion)
     except DataError as error:
         sys.exit(f"error: {error}")
 
