@@ -61,6 +61,19 @@ The build uses DSi hybrid support from the `dsi-hybrid` forks of
 of downloading a binary. To use your own build, pass `--dsd PATH` or copy it to `tools/dsd`; a copy without
 `tools/dsd.rev` is never replaced.
 
+## Testing in an emulator
+
+`tools/emulator/play.py` plays a ROM without a window, from a list of key presses, and writes a sheet of screenshots:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install py-desmume pillow
+.venv/bin/python tools/emulator/play.py build/pokewhite2_us.nds sheet.png --sav orig/saves/w2.sav \
+    continue SELECT+R:8:120:s
+```
+
+That goes from the title screen into the saved game and opens the debug menu. `orig/saves/` isn't committed: make
+`w2.sav` and `b2.sav` once, with `intro`, then a save from the X menu, and `--save-sav`. Its docstring has the steps.
+
 ## Modified builds
 
 - `python3 configure.py --bugfix` enables fixes guarded by `BUGFIX`. Only files marked complete are linked from C,

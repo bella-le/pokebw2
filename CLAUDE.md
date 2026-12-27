@@ -21,7 +21,8 @@ chose this on 2026-12-26. Where it conflicts with the rules below or with a skil
 - Both versions have base ROMs in `orig/` here, so a build covers both.
 - **Features go to agents, each in its own worktree.** For the features after the debug menu, spawn one agent per
   independent feature, with `isolation: "worktree"` and the setup under Environment below. Each agent does its feature
-  whole: the code, the build, and a test in an emulator of what the player sees, not only that it compiles. The main
+  whole: the code, the build, and a test in an emulator of what the player sees (`tools/emulator/play.py`, from the
+  saves in `orig/saves/`; see `docs/building.md`), not only that it compiles. The main
   session gives out the work, reviews each result, and merges and builds them one at a time. Features that edit the same
   files go to one agent or one after another, and only two or three agents build at once, since a build uses every core.
   The user chose this on 2026-12-26.
