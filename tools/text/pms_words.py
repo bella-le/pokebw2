@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.data.datajson import DataError  # noqa: E402
+from tools.data.gen_constants import load  # noqa: E402
 from tools.text.text_data import FROM, split_message  # noqa: E402
 from tools.text.text_ids import message_count, message_numbers  # noqa: E402
 from tools.text.text_sources import expand  # noqa: E402
@@ -25,6 +26,9 @@ ROOT = Path(__file__).parents[2]
 TEXT = ROOT / "res/text/system"
 # The last word of a category whose file goes on past its words, with padding
 LAST_WORDS = {"SPECIES": "SpeciesNamesUpper_Text_BadEgg"}
+# The last word of a category whose constants go on past its words: the saves and mail keep a word by its number, so a
+# type after the original game's is no word, which would renumber the ones after it
+LAST_CONSTANTS = {"TYPES": ("types", "TYPE_DARK")}
 # The categories in word order: their name, their message file, and for one whose words are another constant's, the
 # macro that turns one into its word
 CATEGORIES = [
@@ -73,6 +77,9 @@ def header() -> str:
         count = message_count(path)
         if category in LAST_WORDS:
             count = dict(message_numbers(path))[LAST_WORDS[category]] + 1
+        elif category in LAST_CONSTANTS:
+            name, last = LAST_CONSTANTS[category]
+            count = load(name)[last] + 1
         lines += [f"#define PMS_WORD_CATEGORY_{category} {index}", f"#define PMS_WORD_FIRST_{category} {first}",
                   f"#define PMS_WORD_COUNT_{category} {count}"]
         named = message_numbers(path)

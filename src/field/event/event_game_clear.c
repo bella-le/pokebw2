@@ -1,6 +1,7 @@
 #include "types.h"
 #include "app/unova_link/unova_link.h"
 #include "constants/pokemon.h"
+#include "constants/types.h"
 #include "constants/version.h"
 #include "demo/ending/ending_the_end.h"
 #include "field/encounter/encounter.h"
@@ -294,14 +295,15 @@ void EventGameClear_GiveMonotypeMedals(GameClearWork *work) {
     int count;
     int eligible;
     int i;
-    u32 typeCounts[17];
+    u32 typeCounts[TYPE_COUNT];
 
     MedalBox_DiscoverMedal(box, 0x56);
     MedalBox_DiscoverMedal(box, 0x5a);
     party = GameData_GetParty(gameData);
     count = PokemonParty_GetPkmCount(party);
     eligible = 0;
-    u16 medalIds[17] = { 236, 242, 245, 243, 244, 248, 247, 249, 252, 237, 238, 240, 239, 246, 241, 250, 251 };
+    // The original game's types have a medal each
+    u16 medalIds[] = { 236, 242, 245, 243, 244, 248, 247, 249, 252, 237, 238, 240, 239, 246, 241, 250, 251 };
     MI_CpuFill8(typeCounts, 0, sizeof(typeCounts));
     for (i = 0; i < count; i++) {
         PartyPkm *pkm = PokemonParty_GetPkm(party, i);
@@ -318,7 +320,7 @@ void EventGameClear_GiveMonotypeMedals(GameClearWork *work) {
         }
         eligible++;
     }
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < NELEMS(medalIds); i++) {
         if (eligible == typeCounts[i]) {
             MedalBox_GiveMedal(box, medalIds[i]);
         }

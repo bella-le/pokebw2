@@ -2,6 +2,7 @@
 #include "constants/arc.h"
 #include "constants/pokemon.h"
 #include "constants/trainer_classes.h"
+#include "constants/types.h"
 #include "demo/hall_of_fame/hall_of_fame_demo.h"
 #include "demo/hall_of_fame/hall_of_fame_main.h"
 #include "demo/hall_of_fame/hall_of_fame_obj.h"
@@ -62,9 +63,9 @@ static void HallOfFameDemoObj_InitFontOam1st(HallOfFameDemoWork *work);
 static void HallOfFameDemoObj_InitFontOam2nd(HallOfFameDemoWork *work);
 static void HallOfFameDemoObj_LoadResources(HallOfFameDemoWork *work);
 
-// The palette file of each type, for the plates
-static const u32 sHallOfFameDemoTypePalettes[] = {
-    3, 9, 11, 16, 14, 18, 5, 12, 19, 10, 20, 13, 8, 17, 15, 7, 6,
+// The palette file of each type, for the plates. Fairy has none of its own and takes Normal's
+static const u32 sHallOfFameDemoTypePalettes[TYPE_COUNT] = {
+    3, 9, 11, 16, 14, 18, 5, 12, 19, 10, 20, 13, 8, 17, 15, 7, 6, 3,
 };
 
 // The actors. The order they are declared in gives the order the game has them in

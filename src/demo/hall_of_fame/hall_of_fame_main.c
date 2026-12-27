@@ -4,6 +4,7 @@
 #include "constants/sound.h"
 #include "constants/species.h"
 #include "constants/text_banks.h"
+#include "constants/types.h"
 #include "demo/hall_of_fame/hall_of_fame_demo.h"
 #include "demo/hall_of_fame/hall_of_fame_main.h"
 #include "gfl/archive/archive_arc_tool.h"
@@ -84,9 +85,9 @@ static const VecFx32 sHallOfFameDemoCameraUp = { 0, FX32_ONE, 0 };
 static const VecFx32 sHallOfFameDemoCameraPosition = { 0, FX32_CONST(30), FX32_CONST(3000) };
 static const VecFx32 sHallOfFameDemoCameraTarget = { 0, FX32_CONST(30), 0 };
 
-// The particle file of each type
-static const u32 sHallOfFameDemoTypeParticles[] = {
-    45, 38, 40, 46, 43, 48, 34, 41, 49, 39, 50, 42, 37, 47, 44, 36, 35,
+// The particle file of each type. Fairy's is Normal's stars in pink
+static const u32 sHallOfFameDemoTypeParticles[TYPE_COUNT] = {
+    45, 38, 40, 46, 43, 48, 34, 41, 49, 39, 50, 42, 37, 47, 44, 36, 35, 52,
 };
 
 void HallOfFameDemoMain_InitVBlank1st(HallOfFameDemoWork *work) {

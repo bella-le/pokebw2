@@ -514,30 +514,31 @@ void WorldTournamentSystem_PlayFirstRounds(WorldTournamentSystem *sys, MATHRandC
 
 // The type chart, in damage multiples of 4, a copy of the battle's TYPE_CHART (server_calculation.c)
 // clang-format off
-static const u8 sTypeChart[17][17] = {
-    { 4, 4, 4, 4, 4, 2, 4, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4 },
-    { 8, 4, 2, 2, 4, 8, 2, 0, 8, 4, 4, 4, 4, 2, 8, 4, 8 },
-    { 4, 8, 4, 4, 4, 2, 8, 4, 2, 4, 4, 8, 2, 4, 4, 4, 4 },
-    { 4, 4, 4, 2, 2, 2, 4, 2, 0, 4, 4, 8, 4, 4, 4, 4, 4 },
-    { 4, 4, 0, 8, 4, 8, 2, 4, 8, 8, 4, 2, 8, 4, 4, 4, 4 },
-    { 4, 2, 8, 4, 2, 4, 8, 4, 2, 8, 4, 4, 4, 4, 8, 4, 4 },
-    { 4, 2, 2, 2, 4, 4, 4, 2, 2, 2, 4, 8, 4, 8, 4, 4, 8 },
-    { 0, 4, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2 },
-    { 4, 4, 4, 4, 4, 8, 4, 4, 2, 2, 2, 4, 2, 4, 8, 4, 4 },
-    { 4, 4, 4, 4, 4, 2, 8, 4, 8, 2, 2, 8, 4, 4, 8, 2, 4 },
-    { 4, 4, 4, 4, 8, 8, 4, 4, 4, 8, 2, 2, 4, 4, 4, 2, 4 },
-    { 4, 4, 2, 2, 8, 8, 2, 4, 2, 2, 8, 2, 4, 4, 4, 2, 4 },
-    { 4, 4, 8, 4, 0, 4, 4, 4, 4, 4, 8, 2, 2, 4, 4, 2, 4 },
-    { 4, 8, 4, 8, 4, 4, 4, 4, 2, 4, 4, 4, 4, 2, 4, 4, 0 },
-    { 4, 4, 8, 4, 8, 4, 4, 4, 2, 2, 2, 8, 4, 4, 2, 8, 4 },
-    { 4, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 8, 4 },
-    { 4, 2, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2 },
+static const u8 sTypeChart[TYPE_COUNT][TYPE_COUNT] = {
+    { 4, 4, 4, 4, 4, 2, 4, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4 },
+    { 8, 4, 2, 2, 4, 8, 2, 0, 8, 4, 4, 4, 4, 2, 8, 4, 8, 2 },
+    { 4, 8, 4, 4, 4, 2, 8, 4, 2, 4, 4, 8, 2, 4, 4, 4, 4, 4 },
+    { 4, 4, 4, 2, 2, 2, 4, 2, 0, 4, 4, 8, 4, 4, 4, 4, 4, 8 },
+    { 4, 4, 0, 8, 4, 8, 2, 4, 8, 8, 4, 2, 8, 4, 4, 4, 4, 4 },
+    { 4, 2, 8, 4, 2, 4, 8, 4, 2, 8, 4, 4, 4, 4, 8, 4, 4, 4 },
+    { 4, 2, 2, 2, 4, 4, 4, 2, 2, 2, 4, 8, 4, 8, 4, 4, 8, 2 },
+    { 0, 4, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2, 4 },
+    { 4, 4, 4, 4, 4, 8, 4, 4, 2, 2, 2, 4, 2, 4, 8, 4, 4, 8 },
+    { 4, 4, 4, 4, 4, 2, 8, 4, 8, 2, 2, 8, 4, 4, 8, 2, 4, 4 },
+    { 4, 4, 4, 4, 8, 8, 4, 4, 4, 8, 2, 2, 4, 4, 4, 2, 4, 4 },
+    { 4, 4, 2, 2, 8, 8, 2, 4, 2, 2, 8, 2, 4, 4, 4, 2, 4, 4 },
+    { 4, 4, 8, 4, 0, 4, 4, 4, 4, 4, 8, 2, 2, 4, 4, 2, 4, 4 },
+    { 4, 8, 4, 8, 4, 4, 4, 4, 2, 4, 4, 4, 4, 2, 4, 4, 0, 4 },
+    { 4, 4, 8, 4, 8, 4, 4, 4, 2, 2, 2, 8, 4, 4, 2, 8, 4, 4 },
+    { 4, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 8, 4, 0 },
+    { 4, 2, 4, 4, 4, 4, 4, 8, GHOST_DARK_DAMAGE_TO_STEEL, 4, 4, 4, 4, 8, 4, 4, 2, 2 },
+    { 4, 8, 4, 2, 4, 4, 4, 4, 2, 2, 4, 4, 4, 4, 4, 8, 8, 4 },
 };
 
 // clang-format on
 
-// How well one type attacks another: 0 not at all, 1 not very well, 2 normally and 3 super effectively. Type 17 is
-// no type
+// How well one type attacks another: 0 not at all, 1 not very well, 2 normally and 3 super effectively. TYPE_NULL
+// is no type
 static u8 WorldTournamentMatch_GetTypeEffectiveness(u32 attackType, u32 defenseType) {
     if (attackType == TYPE_NULL || defenseType == TYPE_NULL) {
         return WORLD_TOURNAMENT_TYPE_EFFECT_NEUTRAL;

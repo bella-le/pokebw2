@@ -33,7 +33,7 @@ static void WorldTournamentCommand_IncrementWinCount(WorldTournamentSystem *sys,
 }
 
 // The save's count of wins of the tournament, of all tournaments for 0, or of every type for the Type Expert
-// Tournament with type 17. It stops at 9999
+// Tournament with TYPE_NULL. It stops at 9999
 static u16 WorldTournamentCommand_CountWins(FieldScriptEnv *env, int tournament, u8 type) {
     u32 total = 0;
     WorldTournamentSave *save = GameData_GetWorldTournamentSave(FieldScriptEnv_GetGameData(env));
@@ -47,10 +47,13 @@ static u16 WorldTournamentCommand_CountWins(FieldScriptEnv *env, int tournament,
     } else if (tournament == WORLD_TOURNAMENT_TOURNAMENT_TYPE_EXPERT) {
         if (type == TYPE_NULL) {
             start = total;
-            end = 17;
-        } else {
+            end = WORLD_TOURNAMENT_RECORD_CHAMPIONS;
+        } else if (type < WORLD_TOURNAMENT_RECORD_CHAMPIONS) {
             start = type;
             end = start + 1;
+        } else {
+            // A type without a record of its own
+            return 0;
         }
     } else {
         start = WorldTournamentTournament_GetRecord(tournament, total);

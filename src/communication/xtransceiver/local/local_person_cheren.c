@@ -10,6 +10,7 @@
 #include "constants/arc.h"
 #include "constants/pokemon.h"
 #include "constants/text_banks.h"
+#include "constants/types.h"
 #include "gfl/gfl_gf_standard.h"
 #include "gfl/heap/heap.h"
 #include "gfl/text/text_message_data.h"
@@ -37,9 +38,6 @@ enum {
 
 // What the person of LOCAL_XTRANSCEIVER_CALL_CHEREN says in a call on the Xtransceiver, named after the ROM's
 // "local_tvt_person_chelen.c": what the types of a Pokémon of the party are weak to, and what its Ability does
-
-// The types a Pokémon can have; a pair of types is counted with the smaller type first
-#define TYPE_COUNT 17
 
 struct LocalXtransceiverCheren {
     int step;
@@ -335,7 +333,7 @@ static BOOL LocalXtransceiverCheren_Bye(LocalXtransceiverPerson *person, const L
     return FALSE;
 }
 
-// The index of a pair of types among the pairs with the smaller type first
+// The index of a pair of types among the pairs with the smaller type first, in the order of the bank's messages
 static u16 LocalXtransceiverCheren_GetTypesMessage(u16 type1, u16 type2) {
     int i;
     int index = 0;

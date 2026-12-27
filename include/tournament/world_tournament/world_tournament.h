@@ -33,7 +33,8 @@ enum {
     WORLD_TOURNAMENT_TOURNAMENT_MAX = 16,
 };
 
-// Save records 0 to 16 are the Type Expert Tournament's Pokemon types.
+// Save records 0 to 16 are the Type Expert Tournament's Pokemon types, those of the original game: Fairy, whose number
+// is the Champions Tournament's record, has no tournament of its own.
 enum {
     WORLD_TOURNAMENT_RECORD_CHAMPIONS = 17,
     WORLD_TOURNAMENT_RECORD_DRIFTVEIL = 18,
@@ -211,7 +212,7 @@ struct WorldTournamentSystem {
 typedef struct {
     u16 name;
     // Which of the save's 29 counts the tournament's wins go to. The Type Expert Tournament, tournament 2, counts
-    // each of the 17 types in 0 to 16 instead
+    // the original game's 17 types in 0 to 16 instead
     u8 record;
     u8 category;
     u8 kind;

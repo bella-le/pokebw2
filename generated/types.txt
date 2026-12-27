@@ -16,6 +16,11 @@ TYPE_PSYCHIC
 TYPE_ICE
 TYPE_DRAGON
 TYPE_DARK
+# From the sixth generation. Every build of the fork has it, and B_UPDATED_TYPES gives it to species and moves
+TYPE_FAIRY
 
-# The type of a typeless move
-TYPE_NULL = 17
+# The type of a typeless move, and no type where one can be missing. 17 in the original game
+TYPE_NULL = 18
+
+# How many types there are, for the tables and loops with one entry each
+TYPE_COUNT = 18

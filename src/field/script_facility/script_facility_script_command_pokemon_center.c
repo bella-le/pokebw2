@@ -32,7 +32,9 @@
 // Pokémon whose types the type medals count
 #define MEDAL_TYPE_SPECIES_COUNT 301
 
-#define TYPE_COUNT 17
+// The types with a medal for catching their Pokémon, whose species ARCID_MEDAL_DEF's file lists with the original
+// game's types
+#define MEDAL_TYPE_COUNT 17
 #define MEDAL_RANK_COUNT 6
 #define MEDAL_CATEGORY_COUNT 5
 
@@ -94,7 +96,7 @@ typedef struct {
 typedef struct {
     BOOL typesDone;
     // TRUE for a type while every counted Pokémon of it that has been checked is caught
-    BOOL typesCaught[TYPE_COUNT];
+    BOOL typesCaught[MEDAL_TYPE_COUNT];
     BOOL obtainedCountsDone;
     BOOL partyDone;
     BOOL boxesDone;
@@ -235,7 +237,7 @@ static void PokemonCenter_CheckMedals(GameData *gameData, SaveControl *p_sv, Hea
 
     GFL_ASSERT(p_sv);
     MI_CpuFill8(&ctx, 0, sizeof(ctx));
-    for (j = 0; j < TYPE_COUNT; j++) {
+    for (j = 0; j < MEDAL_TYPE_COUNT; j++) {
         ctx.typesCaught[j] = TRUE;
     }
     handle = GFL_ArcSystemCreateFileHandle(ARCID_MEDAL_DEF, heapId);
@@ -359,7 +361,7 @@ static BOOL PokemonCenter_ClearCaughtTypes(BOOL *typesCaught, u8 type1, u8 type2
         }
     }
     if (cleared) {
-        for (i = 0; i < TYPE_COUNT; i++) {
+        for (i = 0; i < MEDAL_TYPE_COUNT; i++) {
             if (typesCaught[i] == TRUE) {
                 return FALSE;
             }

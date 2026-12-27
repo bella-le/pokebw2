@@ -270,11 +270,11 @@ L_037D:
     VMJump L_03CF
 
 L_0390:
-    WorkSetConst 0x8023, 17
-    SetType 17
+    WorkSetConst 0x8023, TYPE_NULL
+    SetType TYPE_NULL
     VMCall L_0DED
     VMStackPush 0x8023
-    VMStackPushConst 17
+    VMStackPushConst TYPE_NULL
     VMStackCmp CMP_EQ
     VMJumpIf CMP_STACK, L_03BF
     WorkSetConst 0x8020, 3
@@ -997,13 +997,13 @@ L_0DED:
     ListMenuAdd 97, 65535, 15
     ListMenuAdd 98, 65535, 16
     ListMenuAdd 99, 65535, 8
-    ListMenuAdd 38, 65535, 17
+    ListMenuAdd 38, 65535, TYPE_NULL
     ListMenuShow
     VMStackPush 0x8023
     VMStackPushConst 65534
     VMStackCmp CMP_EQ
     VMJumpIf CMP_STACK, L_0EAD
-    WorkSetConst 0x8023, 17
+    WorkSetConst 0x8023, TYPE_NULL
 
 L_0EAD:
     VMReturn
@@ -1228,8 +1228,9 @@ L_1173:
     WorkSetConst 0x802c, 1
 
 L_11A8:
+    // The types with a tournament are those before Fairy
     VMStackPush 0x802b
-    VMStackPushConst 17
+    VMStackPushConst TYPE_FAIRY
     VMStackCmp CMP_NE
     VMStackPush 0x802c
     VMStackPushConst 1
@@ -1274,7 +1275,7 @@ L_1241:
     WorkSetConst 0x802a, 0
 
 L_1253:
-    GetWinCount 0x8021, 17, 0x8010
+    GetWinCount 0x8021, TYPE_NULL, 0x8010
     VMStackPush 0x8010
     VMStackPushConst 0
     VMStackCmp CMP_EQ
@@ -1469,7 +1470,7 @@ L_14CC:
     VMJump L_1550
 
 L_1529:
-    GetWinCount 10, 17, 0x8010
+    GetWinCount 10, TYPE_NULL, 0x8010
     WorkSetConst 0x8029, 9
     WorkSub 0x8029, 0x8010
     WordSetNumber 0, 0x8029, 2

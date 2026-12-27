@@ -913,7 +913,7 @@ L_0DFB:
     VMReturn
 
 L_0DFD:
-    GetWinCount 0, 17, 0x8020
+    GetWinCount 0, TYPE_NULL, 0x8020
     DebugPrint 0x8020
     VMStackPush 0x8020
     VMStackPushConst 30
@@ -1500,7 +1500,7 @@ L_16CF:
 
 L_16D1:
     WordSetPlayerName 0
-    GetWinCount 0, 17, 0x8020
+    GetWinCount 0, TYPE_NULL, 0x8020
     VMStackPush 0x8020
     VMStackPushConst 0
     VMStackCmp CMP_EQ

@@ -3,6 +3,7 @@
 #include "constants/pokemon.h"
 #include "constants/sound.h"
 #include "constants/text_banks.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/gfl_gf_standard.h"
@@ -413,7 +414,7 @@ static void PokemonStatus_LoadResources(PokemonStatusWork *work) {
         uiArc, AppMenuCommon_GetTypeIconCellFile(2), AppMenuCommon_GetTypeIconAnimFile(2), work->heapId);
     work->clResources[PSTA_RESOURCE_CELL(5)] = CellActorSystem_LoadCellAnims(
         uiArc, AppMenuCommon_GetTypeIconCellFile(0), AppMenuCommon_GetTypeIconAnimFile(0), work->heapId);
-    for (i = 0; i < PSTA_TYPE_COUNT; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         work->typeIconChars[i] =
             CellActorSystem_LoadChars(uiArc, AppMenuCommon_GetTypeIconCharFile(i), FALSE, 0, work->heapId);
     }
@@ -473,7 +474,7 @@ static void PokemonStatus_FreeResources(PokemonStatusWork *work) {
     for (i = PSTA_RESOURCE_CELL(0); i <= PSTA_RESOURCE_CELL(12); i++) {
         CellActorSystem_FreeCellAnims(work->clResources[i]);
     }
-    for (i = 0; i < PSTA_TYPE_COUNT; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         CellActorSystem_FreeChars(work->typeIconChars[i]);
     }
 }

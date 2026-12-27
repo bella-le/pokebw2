@@ -16,6 +16,7 @@
 #include "constants/sound.h"
 #include "constants/species.h"
 #include "constants/text_banks.h"
+#include "constants/types.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/gfl_gf_standard.h"
@@ -2740,7 +2741,7 @@ void Box2Main_PokemonInfoOff(Box2SystemWork *syswk) {
     if (syswk->app->actors[BOX_ACTOR_POKEMON_GRAPHIC_SECOND] != NULL) {
         Box2Obj_SetVisible(syswk->app, BOX_ACTOR_POKEMON_GRAPHIC_SECOND, FALSE);
     }
-    for (i = 32; i < 49; i++) {
+    for (i = BOX_ACTOR_TYPE_ICON; i < BOX_ACTOR_TYPE_ICON + TYPE_COUNT; i++) {
         Box2Obj_SetVisible(syswk->app, i, FALSE);
     }
     Box2Bmp_ClearPokemonInfo(syswk->app);

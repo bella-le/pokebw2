@@ -43,6 +43,7 @@ typedef struct {
     u8 battleType;
     // Set for a World Championships tournament, which has their music and its own battle background
     u8 isWcs;
+    // The type a Pokémon must have, by the original game's numbers, where 17 is any
     u8 requiredType;
     u16 bannedMove;
 } WorldTournamentDownloadNetRules;

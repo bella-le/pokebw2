@@ -52,7 +52,7 @@ WorldTournamentSpectator_Global_TrainerInfo:
     ActorsPauseAll
     SEPlay SEQ_SE_MESSAGE
     ActorSetEyeToEye
-    GetWinCount 4, 17, 0x8010
+    GetWinCount 4, TYPE_NULL, 0x8010
     VMStackPush 0x8010
     VMStackPushConst 0
     VMStackCmp CMP_EQ

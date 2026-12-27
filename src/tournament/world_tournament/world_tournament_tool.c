@@ -122,8 +122,8 @@ int WorldTournamentStyle_Clamp(int style) {
 }
 
 u8 WorldTournamentTool_GetPartyMainType(PokemonParty *party, u64 seed) {
-    u8 counts[17];
-    u8 types[17];
+    u8 counts[TYPE_COUNT];
+    u8 types[TYPE_COUNT];
     MATHRandContext32 rand;
     PartyPkm *pkm;
     u32 i;
@@ -149,12 +149,12 @@ u8 WorldTournamentTool_GetPartyMainType(PokemonParty *party, u64 seed) {
     max = 0;
     n = 0;
     MI_CpuFill8(types, 0, sizeof(types));
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         if (counts[i] > max) {
             max = counts[i];
         }
     }
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < TYPE_COUNT; i++) {
         if (counts[i] == max) {
             types[n] = i;
             n++;
@@ -254,7 +254,11 @@ BOOL WorldTournamentTournament_WouldOpen(GameData *gameData, u32 won, u32 tourna
 
 u32 WorldTournamentTournament_GetRecord(u32 tournament, u32 type) {
     if (tournament != WORLD_TOURNAMENT_TOURNAMENT_TYPE_EXPERT) {
-        type = GetPWTTournamentInfo(tournament)->record;
+        return GetPWTTournamentInfo(tournament)->record;
+    }
+    // The save has no record for a type after the original's: the next one is the Champions Tournament's
+    if (type >= WORLD_TOURNAMENT_RECORD_CHAMPIONS) {
+        return WORLD_TOURNAMENT_RECORD_MAX;
     }
     return type;
 }
@@ -262,7 +266,7 @@ u32 WorldTournamentTournament_GetRecord(u32 tournament, u32 type) {
 u32 WorldTournamentTournament_FromRecord(int record) {
     u32 i;
 
-    if (record <= TYPE_DARK) {
+    if (record < WORLD_TOURNAMENT_RECORD_CHAMPIONS) {
         return WORLD_TOURNAMENT_TOURNAMENT_TYPE_EXPERT;
     }
     for (i = 0; i < NELEMS(PWT_TOURNAMENT_INFO); i++) {
