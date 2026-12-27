@@ -2,6 +2,7 @@
 #include "types.h"
 #include "constants/arc.h"
 #include "constants/battle_bgs.h"
+#include "constants/items.h"
 #include "constants/moves.h"
 #include "constants/pokemon.h"
 #include "constants/sound.h"
@@ -16,6 +17,7 @@
 #include "gfl/text/text_message_data.h"
 #include "gfl/text/text_string_buffer.h"
 #include "nitro/math.h"
+#include "pml/pml_item.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
 #include "pml/pml_trainer_tool.h"
@@ -72,10 +74,21 @@ typedef struct {
     u16 eyeBGM;
 } TrainerClassResource;
 
+// A trainer's party as ARCID_TRPOKE has it, in the layout of its kind
+typedef union {
+    TrainerPokemon plain[PARTY_SIZE];
+    TrainerPokemonMoves moves[PARTY_SIZE];
+    TrainerPokemonItem items[PARTY_SIZE];
+    TrainerPokemonItemMoves itemMoves[PARTY_SIZE];
+    TrainerPokemonCustom custom[PARTY_SIZE];
+} TrainerParty;
+
 static void TrainerData_ReadTrainerData(int trainerId, TrainerData *data);
-static void TrainerData_ReadParty(int trainerId, void *party);
+static void TrainerData_ReadParty(int trainerId, TrainerParty *party);
+static void TrainerParty_GetPokemon(const TrainerParty *party, u8 partyKind, int index, TrainerPokemonCustom *pokemon);
 static void TrainerUtil_CalculationBasePID(u32 species, u32 form, u8 genderAbility, u32 *pidBase, HeapID heapId);
-static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 genderAbility);
+static u32 TrainerUtil_GetShinyID(u32 pid);
+static void TrainerUtil_SetupPkm(PartyPkm *pkm, const TrainerPokemonCustom *pokemon);
 static u8 TrainerUtil_IsIDBattleInst(int trainerId);
 
 static const TrainerClassBattleBG TRAINER_CLASS_BATTLE_BG_OVERRIDES[] = {
@@ -522,8 +535,41 @@ static void TrainerData_ReadTrainerData(int trainerId, TrainerData *data) {
     }
 }
 
-static void TrainerData_ReadParty(int trainerId, void *party) {
+static void TrainerData_ReadParty(int trainerId, TrainerParty *party) {
     GFL_ArcSystemRead(party, ARCID_TRPOKE, trainerId);
+}
+
+// Reads a Pokémon of the party in any layout into the widest one, with what its layout doesn't have unset
+static void TrainerParty_GetPokemon(const TrainerParty *party, u8 partyKind, int index, TrainerPokemonCustom *pokemon) {
+    int i;
+
+    if (partyKind & PARTY_CUSTOM) {
+        *pokemon = party->custom[index];
+        return;
+    }
+    MI_CpuClear16(pokemon, sizeof(TrainerPokemonCustom));
+    pokemon->nature = TRAINER_POKEMON_UNSET;
+    for (i = 0; i < STAT_COUNT; i++) {
+        pokemon->ivs[i] = TRAINER_POKEMON_UNSET;
+    }
+    switch (partyKind) {
+    case 0:
+        pokemon->base = party->plain[index];
+        break;
+    case PARTY_MOVES:
+        pokemon->base = party->moves[index].base;
+        MIi_CpuCopy16(party->moves[index].moves, pokemon->moves, sizeof(pokemon->moves));
+        break;
+    case PARTY_ITEMS:
+        pokemon->base = party->items[index].base;
+        pokemon->item = party->items[index].item;
+        break;
+    case PARTY_MOVES | PARTY_ITEMS:
+        pokemon->base = party->itemMoves[index].base;
+        pokemon->item = party->itemMoves[index].item;
+        MIi_CpuCopy16(party->itemMoves[index].moves, pokemon->moves, sizeof(pokemon->moves));
+        break;
+    }
 }
 
 u8 TrainerClass_GetSex(u32 trainerClass) {
@@ -617,7 +663,8 @@ void TrainerUtil_LoadTrainer(GameData *gameData, int trainerId, BattleSetupTrain
 
 void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
     TrainerData *data;
-    void *pokes;
+    TrainerParty *pokes;
+    TrainerPokemonCustom pokemon;
     PartyPkm *pkm;
     u32 pidBase;
 #ifdef BUGFIX
@@ -629,9 +676,9 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
     int i;
     int j;
 
-    PokemonParty_InitCore(party, 6);
+    PokemonParty_InitCore(party, PARTY_SIZE);
     data = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerData), FALSE, "tr_tool.c", 573);
-    pokes = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerPokemonItemMoves) * 6, FALSE, "tr_tool.c", 574);
+    pokes = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerParty), FALSE, "tr_tool.c", 574);
     pkm = GFL_HeapAllocate(HEAPID_TAIL(heapId), PokemonParty_GetPkmRawSize(), FALSE, "tr_tool.c", 575);
     TrainerData_ReadTrainerData(trainerId, data);
     TrainerData_ReadParty(trainerId, pokes);
@@ -643,107 +690,33 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
     trainerPidBase = pidBase;
 #endif
 
-    switch (data->partyKind) {
-    case 0: {
-        TrainerPokemon *pokemon = pokes;
-
-        for (i = 0; i < data->pokemonCount; i++) {
+    for (i = 0; i < data->pokemonCount; i++) {
 #ifdef BUGFIX
-            pidBase = trainerPidBase;
+        pidBase = trainerPidBase;
 #endif
-            TrainerUtil_CalculationBasePID(pokemon[i].species, pokemon[i].form, pokemon[i].genderAbility, &pidBase,
-                                           heapId);
-            rnd = pokemon[i].difficulty + pokemon[i].level + pokemon[i].species + trainerId;
-            MATH_InitRand32(&rand, rnd);
-            for (j = 0; j < data->trainerClass; j++) {
-                rnd = MATH_Rand32(&rand, 0x10000);
-            }
-            rnd = (rnd << 8) + pidBase;
-            iv = pokemon[i].difficulty * 31 / 255;
-            PokemonParty_CreatePkm(pkm, pokemon[i].species, pokemon[i].level, PKM_ID_NOT_SHINY,
-                                   PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
-            TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].form, pokemon[i].genderAbility);
-            PokemonParty_AddPkm(party, pkm);
+        TrainerParty_GetPokemon(pokes, data->partyKind, i, &pokemon);
+        TrainerUtil_CalculationBasePID(pokemon.base.species, pokemon.base.form, pokemon.base.genderAbility, &pidBase,
+                                       heapId);
+        rnd = pokemon.base.difficulty + pokemon.base.level + pokemon.base.species + trainerId;
+        MATH_InitRand32(&rand, rnd);
+        for (j = 0; j < data->trainerClass; j++) {
+            rnd = MATH_Rand32(&rand, 0x10000);
         }
-        break;
-    }
-    case PARTY_MOVES: {
-        TrainerPokemonMoves *pokemon = pokes;
-
-        for (i = 0; i < data->pokemonCount; i++) {
-#ifdef BUGFIX
-            pidBase = trainerPidBase;
-#endif
-            TrainerUtil_CalculationBasePID(pokemon[i].base.species, pokemon[i].base.form, pokemon[i].base.genderAbility,
-                                           &pidBase, heapId);
-            rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
-            MATH_InitRand32(&rand, rnd);
-            for (j = 0; j < data->trainerClass; j++) {
-                rnd = MATH_Rand32(&rand, 0x10000);
-            }
-            rnd = (rnd << 8) + pidBase;
-            iv = pokemon[i].base.difficulty * 31 / 255;
-            PokemonParty_CreatePkm(pkm, pokemon[i].base.species, pokemon[i].base.level, PKM_ID_NOT_SHINY,
-                                   PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
+        rnd = (rnd << 8) + pidBase;
+        iv = pokemon.base.difficulty * 31 / 255;
+        PokemonParty_CreatePkm(pkm, pokemon.base.species, pokemon.base.level,
+                               pokemon.shiny ? TrainerUtil_GetShinyID(rnd) : PKM_ID_NOT_SHINY,
+                               PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
+        if (data->partyKind & PARTY_ITEMS) {
+            PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, pokemon.item);
+        }
+        if (data->partyKind & PARTY_MOVES) {
             for (j = 0; j < 4; j++) {
-                PokemonParty_SetMove(pkm, pokemon[i].moves[j], j);
+                PokemonParty_SetMove(pkm, pokemon.moves[j], j);
             }
-            TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].base.form, pokemon[i].base.genderAbility);
-            PokemonParty_AddPkm(party, pkm);
         }
-        break;
-    }
-    case PARTY_ITEMS: {
-        TrainerPokemonItem *pokemon = pokes;
-
-        for (i = 0; i < data->pokemonCount; i++) {
-#ifdef BUGFIX
-            pidBase = trainerPidBase;
-#endif
-            TrainerUtil_CalculationBasePID(pokemon[i].base.species, pokemon[i].base.form, pokemon[i].base.genderAbility,
-                                           &pidBase, heapId);
-            rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
-            MATH_InitRand32(&rand, rnd);
-            for (j = 0; j < data->trainerClass; j++) {
-                rnd = MATH_Rand32(&rand, 0x10000);
-            }
-            rnd = (rnd << 8) + pidBase;
-            iv = pokemon[i].base.difficulty * 31 / 255;
-            PokemonParty_CreatePkm(pkm, pokemon[i].base.species, pokemon[i].base.level, PKM_ID_NOT_SHINY,
-                                   PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
-            PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, pokemon[i].item);
-            TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].base.form, pokemon[i].base.genderAbility);
-            PokemonParty_AddPkm(party, pkm);
-        }
-        break;
-    }
-    case PARTY_MOVES | PARTY_ITEMS: {
-        TrainerPokemonItemMoves *pokemon = pokes;
-
-        for (i = 0; i < data->pokemonCount; i++) {
-#ifdef BUGFIX
-            pidBase = trainerPidBase;
-#endif
-            TrainerUtil_CalculationBasePID(pokemon[i].base.species, pokemon[i].base.form, pokemon[i].base.genderAbility,
-                                           &pidBase, heapId);
-            rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
-            MATH_InitRand32(&rand, rnd);
-            for (j = 0; j < data->trainerClass; j++) {
-                rnd = MATH_Rand32(&rand, 0x10000);
-            }
-            rnd = (rnd << 8) + pidBase;
-            iv = pokemon[i].base.difficulty * 31 / 255;
-            PokemonParty_CreatePkm(pkm, pokemon[i].base.species, pokemon[i].base.level, PKM_ID_NOT_SHINY,
-                                   PACK_IVS(iv, iv, iv, iv, iv, iv), rnd);
-            PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, pokemon[i].item);
-            for (j = 0; j < 4; j++) {
-                PokemonParty_SetMove(pkm, pokemon[i].moves[j], j);
-            }
-            TrainerUtil_SetupPkm(trainerId, pkm, pokemon[i].base.form, pokemon[i].base.genderAbility);
-            PokemonParty_AddPkm(party, pkm);
-        }
-        break;
-    }
+        TrainerUtil_SetupPkm(pkm, &pokemon);
+        PokemonParty_AddPkm(party, pkm);
     }
     GFL_HeapFree(data);
     GFL_HeapFree(pokes);
@@ -775,12 +748,21 @@ static void TrainerUtil_CalculationBasePID(u32 species, u32 form, u8 genderAbili
     }
 }
 
-// Sets what CreatePkm doesn't: the friendship, 0 if the Pokémon knows Frustration, the form and the ability
-static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 genderAbility) {
+// A trainer ID that the PID is shiny for. The PID itself can't change, since it holds the sex, the ability and the
+// nature
+static u32 TrainerUtil_GetShinyID(u32 pid) {
+    return (pid >> 16) ^ (pid & 0xffff);
+}
+
+// Sets what CreatePkm doesn't: the friendship, 0 if the Pokémon knows Frustration, the form, the ability, the ball, the
+// IVs and EVs set by stat, and the nature, which also calculates the stats
+static void TrainerUtil_SetupPkm(PartyPkm *pkm, const TrainerPokemonCustom *pokemon) {
     u16 species;
+    u16 form = pokemon->base.form;
     u8 happiness = 255;
     int i;
     u32 ability;
+    u32 nature = pokemon->nature;
 
     species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
     for (i = 0; i < 4; i++) {
@@ -791,7 +773,7 @@ static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 gend
     PokemonParty_SetParam(pkm, PKM_PARAM_HAPPINESS, happiness);
     PokemonParty_SetParam(pkm, PKM_PARAM_FORM, form);
 
-    ability = genderAbility & 0xf0;
+    ability = pokemon->base.genderAbility & 0xf0;
     if (ability == 0x30) {
         PokemonParty_SetHiddenAbil(pkm, species, form);
     } else if (ability != 0) {
@@ -802,7 +784,20 @@ static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 gend
         }
         PokemonParty_SetParam(pkm, PKM_PARAM_ABILITY, PML_PersonalGetParamSingle(species, form, param));
     }
-    PokemonParty_SetNature(pkm, (u8)(((int)PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL) >> 8) % 25));
+
+    if (pokemon->ball != ITEM_NONE) {
+        PokemonParty_SetParam(pkm, PKM_PARAM_POKEBALL, PML_ItemGetMonsBallID(pokemon->ball));
+    }
+    for (i = 0; i < STAT_COUNT; i++) {
+        if (pokemon->ivs[i] != TRAINER_POKEMON_UNSET) {
+            PokemonParty_SetParam(pkm, PKM_PARAM_IV_HP + i, pokemon->ivs[i]);
+        }
+        PokemonParty_SetParam(pkm, PKM_PARAM_EV_HP + i, pokemon->evs[i]);
+    }
+    if (nature == TRAINER_POKEMON_UNSET) {
+        nature = (u8)(((int)PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL) >> 8) % NATURE_COUNT);
+    }
+    PokemonParty_SetNature(pkm, nature);
 }
 
 static u8 TrainerUtil_IsIDBattleInst(int trainerId) {

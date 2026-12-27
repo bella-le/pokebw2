@@ -763,6 +763,40 @@ where several classes share one, after their only trainer, their sex or their ID
 (`make_constants.py --trainer-classes`). `TRAINER_NONE` has no file: the packer writes the empty placeholder the game
 has for it. Both versions have the same trainers.
 
+A Pokémon can also choose what the original game's trainers can't. Each field is optional, by itself, and with or without
+`item` and `moves`:
+
+```json
+{
+    "species": "SPECIES_BLITZLE",
+    "form": 0,
+    "level": 26,
+    "difficulty": 100,
+    "gender": 2,
+    "ability": 3,
+    "nature": "NATURE_JOLLY",
+    "evs": { "attack": 252, "speed": 252, "hp": 6 },
+    "ivs": { "hp": 31, "attack": 31, "defense": 31, "speed": 31, "special_attack": 0, "special_defense": 31 },
+    "shiny": true,
+    "ball": "ITEM_LUXURY_BALL"
+}
+```
+
+- `nature` is a `NATURE_*` constant. Without it, the nature comes from the Pokémon's PID, which comes from the trainer
+  and the Pokémon's species, level and `difficulty`.
+- `evs` are up to 252 in a stat and 510 in total. A stat left out has 0, as every stat of the original trainers' Pokémon.
+- `ivs` are 0 to 31. A stat left out keeps the IV that `difficulty` gives.
+- `shiny` makes it shiny. A trainer's Pokémon never is otherwise.
+- `ball` is the ball that it comes out of, a Poké Ball without it.
+
+The packer writes a party in which any Pokémon has one of these fields in a layout of its own (`PARTY_CUSTOM`,
+`TrainerPokemonCustom` in `include/pml/pml_trainer_tool.h`), and every other party as the original game has it.
+`TrainerUtil_LoadParty` keeps the PID that the Pokémon would have without the fields, so its sex and ability stay the
+same, and makes a shiny one by giving it a trainer ID that the PID is shiny for.
+
+A `gender` still carries over, as in the original game, to the later Pokémon of the party whose `gender` is 0
+(`TrainerUtil_LoadParty`'s `BUG`), in either kind of party. Give those a `gender` too where it matters.
+
 Each trainer's constant in `generated/trainers.txt`, which the field scripts use, is its class and name, as
 `TRAINER_YOUNGSTER_JIMMY`, without the class for the story characters, whose class is Pokémon Trainer
 (`TRAINER_CHEREN`), and numbered from `_2` where a class and name repeat, as for rematches (`make_constants.py

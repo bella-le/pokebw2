@@ -33,7 +33,15 @@ TRAINER = struct.Struct("<4B4HIBBH")
 assert TRAINER.size == 20
 MON = struct.Struct("<4BHH")
 NONE_TRAINER, NONE_PARTY = bytes(16), bytes(6)
-PARTY_MOVES, PARTY_ITEMS = 1, 2
+PARTY_MOVES, PARTY_ITEMS, PARTY_CUSTOM = 1, 2, 4
+# A party in which any Pokémon has one of these fields takes the layout with room for them all, TrainerPokemonCustom in
+# include/pml/pml_trainer_tool.h: the item, moves, ball, nature, whether it is shiny, EVs and IVs
+CUSTOM_FIELDS = ("nature", "evs", "ivs", "shiny", "ball")
+CUSTOM = struct.Struct("<H4HHBB6B6B")
+STATS = ("hp", "attack", "defense", "speed", "special_attack", "special_defense")
+# A nature or an IV that the file leaves out, which the PID or the difficulty gives
+UNSET = 0xFF
+MAX_EVS = 510
 # Files of the system messages (a/0/0/2) with the trainers' messages and names
 MESSAGES, NAMES = 381, 382
 
@@ -51,6 +59,8 @@ def ordered_trainers() -> list[str]:
 
 def trainer_json(trainer: bytes, party: bytes) -> dict:
     kind, class_, style, count, *items, ai, heals, money, reward = TRAINER.unpack(trainer)
+    if kind & ~(PARTY_MOVES | PARTY_ITEMS):
+        raise ValueError("not one of the original game's party layouts")
     size = MON.size + (2 if kind & PARTY_ITEMS else 0) + (8 if kind & PARTY_MOVES else 0)
     if len(party) != size * count or heals > 1:
         raise ValueError("unexpected trainer record")
@@ -112,6 +122,19 @@ def dump(files: Path, output: Path):
     print(f"wrote {len(trainers) - 1} trainers to {output}")
 
 
+def custom_bytes(mon: dict, where: str) -> bytes:
+    """Returns what a Pokémon of a custom party has after what every layout has."""
+    evs = mon.get("evs", {})
+    ivs = mon.get("ivs", {})
+    if sum(evs.values()) > MAX_EVS:
+        raise DataError(f"{where}.evs: {sum(evs.values())} EVs in total, more than {MAX_EVS}")
+    moves = [value(move, where) for move in mon.get("moves", [])]
+    return CUSTOM.pack(value(mon.get("item", 0), where), *moves, *[0] * (4 - len(moves)),
+                       value(mon.get("ball", 0), where), value(mon.get("nature", UNSET), where),
+                       mon.get("shiny", False), *[evs.get(stat, 0) for stat in STATS],
+                       *[ivs.get(stat, UNSET) for stat in STATS])
+
+
 def trainer_bytes(data: dict, where: str) -> tuple[bytes, bytes]:
     party = data["party"]
     has_items = {"item" in mon for mon in party}
@@ -119,6 +142,8 @@ def trainer_bytes(data: dict, where: str) -> tuple[bytes, bytes]:
     if len(has_items) > 1 or len(has_moves) > 1:
         raise DataError(f"{where}: either every Pokémon of the party has an item, or none; the same for moves")
     kind = (PARTY_ITEMS if True in has_items else 0) | (PARTY_MOVES if True in has_moves else 0)
+    if any(field in mon for mon in party for field in CUSTOM_FIELDS):
+        kind |= PARTY_CUSTOM
     items = [value(item, where) for item in data["items"]] + [0] * (4 - len(data["items"]))
     ai = 0
     for flag in data["ai_flags"]:
@@ -126,9 +151,12 @@ def trainer_bytes(data: dict, where: str) -> tuple[bytes, bytes]:
     record = TRAINER.pack(kind, value(data["class"], where), value(data["battle_style"], where), len(party), *items,
                           ai, data["heals"], data["money"], value(data["reward"], where))
     entries = []
-    for mon in party:
+    for i, mon in enumerate(party):
         entry = MON.pack(mon["difficulty"], mon["gender"] | mon["ability"] << 4, mon["level"], 0,
                          value(mon["species"], where), mon["form"])
+        if kind & PARTY_CUSTOM:
+            entries.append(entry + custom_bytes(mon, f"{where}: party[{i}]"))
+            continue
         if kind & PARTY_ITEMS:
             entry += struct.pack("<H", value(mon["item"], where))
         if kind & PARTY_MOVES:

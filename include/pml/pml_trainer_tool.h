@@ -8,11 +8,13 @@
 
 // The trainers' records, parties and messages, and the trainer classes' tables (tr_tool.c). Names from swan
 // (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except the structs, TRAINER_PARAM_*, PARTY_*,
-// TRAINER_ID_BATTLE_INST_START, TRAINER_SPRITE_BACK and TRAINER_CLASS_SPECIAL_COUNT
+// TRAINER_ID_BATTLE_INST_START, TRAINER_SPRITE_BACK, TRAINER_CLASS_SPECIAL_COUNT and TRAINER_POKEMON_UNSET
 
 // What each party entry holds besides the Pokémon itself, OR'ed together, as tools/data/trainer_data.py packs it
 #define PARTY_MOVES 1
 #define PARTY_ITEMS 2
+// Every entry is a TrainerPokemonCustom, whose item and moves count only with the bits above
+#define PARTY_CUSTOM 4
 
 // The first ID of the Battle Institute's and similar facilities' trainers, whose records and messages are kept apart
 #define TRAINER_ID_BATTLE_INST_START 0x500
@@ -54,7 +56,7 @@ typedef enum {
     TRAINER_PARAM_REWARD_ITEM,
 } TrainerDataParam;
 
-// A Pokémon of a trainer's party in ARCID_TRPOKE, in one of four layouts by the party's kind
+// A Pokémon of a trainer's party in ARCID_TRPOKE, in one of five layouts by the party's kind
 typedef struct {
     // 0 to 255 for IVs of 0 to 31
     u8 difficulty;
@@ -81,6 +83,23 @@ typedef struct {
     u16 item;
     u16 moves[4];
 } TrainerPokemonItemMoves;
+
+// A nature or an IV of a TrainerPokemonCustom that the trainer doesn't choose: the PID or the difficulty gives it
+#define TRAINER_POKEMON_UNSET 0xff
+
+// The layout of a party in which any Pokémon chooses more than the others allow
+typedef struct {
+    TrainerPokemon base;
+    u16 item;
+    u16 moves[4];
+    // The item of the ball it comes out of, or ITEM_NONE for a Poké Ball
+    u16 ball;
+    u8 nature; // NATURE_* or TRAINER_POKEMON_UNSET
+    u8 shiny;
+    // HP, Attack, Defense, Speed, Special Attack and Special Defense
+    u8 evs[6];
+    u8 ivs[6]; // 0 to 31, or TRAINER_POKEMON_UNSET
+} TrainerPokemonCustom;
 
 // A field of a trainer's record (TRAINER_PARAM_*)
 u32 TrainerData_GetParam(int trainerId, TrainerDataParam param);
